@@ -36,7 +36,7 @@
   var n = 0;
   try { n = +sessionStorage.getItem("demo-boot") || 0; sessionStorage.setItem("demo-boot", String(n + 1)); } catch (e) { n = 0; }
   if (n >= 3) { try { sessionStorage.removeItem("demo-boot"); } catch (e) { /* private window */ } fail("The demo's server started but does not answer this window's pages."); return; }
-  navigator.serviceWorker.register(BASE + "sw.js?v=a155eb004c7f", {scope: BASE})
+  navigator.serviceWorker.register(BASE + "sw.js?v=551c9ceedc8a", {scope: BASE})
     .then(function () { return navigator.serviceWorker.ready; })
     .then(function () { location.reload(); })
     .catch(function (e) { fail("The demo's server could not start (" + (e && e.message || e) + ")."); });
