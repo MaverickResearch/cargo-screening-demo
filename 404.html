@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- The start page (index.html, and 404.html for any other address before the demo runs): it starts the demo
+     server, which runs in this browser (a service worker), and loads the address again, now answered by it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cargo screening · Demo</title>
+<link rel="icon" type="image/png" href="/cargo-screening-demo/static/he/brand/qd_icon.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #111318; color: #eceff1;
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 34rem; padding: 24px; text-align: center; }
+  .dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #4fc3f7;
+         animation: pulse 1s infinite alternate; }
+  @keyframes pulse { from { opacity: .3; } to { opacity: 1; } }
+  a { color: #4fc3f7; }
+</style>
+</head>
+<body>
+<main id="msg"><span class="dot"></span>Starting the demo…</main>
+<script>
+(function () {
+  var BASE = "/cargo-screening-demo/", msg = document.getElementById("msg");
+  function fail(text) {
+    msg.innerHTML = "<h1>The demo cannot start here</h1><p>" + text + "</p>" +
+      '<p>Open this address in a normal window of a current Chrome, Edge or Firefox. <a href="' + BASE + 'reset.html">Start over</a></p>';
+  }
+  if (!("serviceWorker" in navigator)) { fail("This browser window does not run the demo's server (service workers are off, as in some private windows)."); return; }
+  if (navigator.serviceWorker.controller) {   // the demo runs, and this address is none of its pages
+    location.replace(BASE);
+    return;
+  }
+  var n = 0;
+  try { n = +sessionStorage.getItem("demo-boot") || 0; sessionStorage.setItem("demo-boot", String(n + 1)); } catch (e) { n = 0; }
+  if (n >= 3) { try { sessionStorage.removeItem("demo-boot"); } catch (e) { /* private window */ } fail("The demo's server started but does not answer this window's pages."); return; }
+  navigator.serviceWorker.register(BASE + "sw.js?v=a155eb004c7f", {scope: BASE})
+    .then(function () { return navigator.serviceWorker.ready; })
+    .then(function () { location.reload(); })
+    .catch(function (e) { fail("The demo's server could not start (" + (e && e.message || e) + ")."); });
+})();
+</script>
+</body>
+</html>

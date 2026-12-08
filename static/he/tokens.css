@@ -1,0 +1,257 @@
+/* HE UI kit he_ui_kit_20261204, design/tokens.css; comments removed */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --he-color-bg: #0D1117;
+  --he-color-surface: #161D27;
+  --he-color-surface-alt: #212B3A;
+  --he-color-border: #2C3949;
+  --he-color-border-soft: #222D3C;
+  --he-color-text: #EAF0F7;
+  --he-color-text-muted: #8DA0B8;
+  --he-color-accent: #3D8BFD;
+  --he-color-on-state: #FFFFFF;
+  --he-color-state-green: #2ECC71;
+  --he-color-state-amber: #F0A939;
+  --he-color-state-red: #EF4E4D;
+  --he-color-state-gray: #5D6B7E;
+  --he-color-state-blue: #38BDF8;
+  --he-color-brand-mark: #FFFFFF;
+  --he-color-shadow: #000000CC;
+  --he-gradient-app-bg: linear-gradient(to bottom right, #101722 0%, #0C1017 55%, #131A2A 100%);
+  --he-gradient-surface: linear-gradient(to bottom, #1B2432 0%, #151C27 100%);
+  --he-gradient-nav: linear-gradient(to bottom, #151C29 0%, #10151F 100%);
+  --he-gradient-accent: linear-gradient(to bottom right, #2E7CF6 0%, #38C9F5 100%);
+  --he-gradient-logo: linear-gradient(to bottom right, #4BA0FF 0%, #41E0D0 100%);
+  --he-gradient-state-green: linear-gradient(to bottom right, #1E9E52 0%, #36D97B 100%);
+  --he-gradient-state-amber: linear-gradient(to bottom right, #D98C1F 0%, #F6C453 100%);
+  --he-gradient-state-red: linear-gradient(to bottom right, #D53534 0%, #FF7A6B 100%);
+  --he-gradient-state-gray: linear-gradient(to bottom right, #48566A 0%, #66788F 100%);
+  --he-gradient-state-blue: linear-gradient(to bottom right, #2493D6 0%, #52D5FA 100%);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --he-color-bg: #F1F4F9;
+  --he-color-surface: #FFFFFF;
+  --he-color-surface-alt: #E8EDF4;
+  --he-color-border: #CBD5E1;
+  --he-color-border-soft: #DAE2EC;
+  --he-color-text: #16202D;
+  --he-color-text-muted: #5B6B80;
+  --he-color-accent: #1F6BE0;
+  --he-color-on-state: #FFFFFF;
+  --he-color-state-green: #1E9E52;
+  --he-color-state-amber: #CF8A21;
+  --he-color-state-red: #D43B3A;
+  --he-color-state-gray: #6B7889;
+  --he-color-state-blue: #2A84C6;
+  --he-color-brand-mark: #3D4A50;
+  --he-color-shadow: #33445533;
+  --he-gradient-app-bg: linear-gradient(to bottom right, #F4F7FB 0%, #EDF1F8 55%, #E8EFF9 100%);
+  --he-gradient-surface: linear-gradient(to bottom, #FFFFFF 0%, #F6F8FC 100%);
+  --he-gradient-nav: linear-gradient(to bottom, #FFFFFF 0%, #F0F4FA 100%);
+  --he-gradient-accent: linear-gradient(to bottom right, #1F6BE0 0%, #17A8D8 100%);
+  --he-gradient-logo: linear-gradient(to bottom right, #1F6BE0 0%, #13B8A6 100%);
+  --he-gradient-state-green: linear-gradient(to bottom right, #178A46 0%, #2FCB72 100%);
+  --he-gradient-state-amber: linear-gradient(to bottom right, #BD7A14 0%, #E9B446 100%);
+  --he-gradient-state-red: linear-gradient(to bottom right, #C22F2E 0%, #F06A5C 100%);
+  --he-gradient-state-gray: linear-gradient(to bottom right, #5A6A7D 0%, #7C8CA1 100%);
+  --he-gradient-state-blue: linear-gradient(to bottom right, #1D7FBC 0%, #43B9E8 100%);
+}
+
+:root {
+
+  --he-color-on-state-chip: #FFFFFF33;
+  --he-color-on-state-label: #FFFFFFCC;
+  --he-color-on-state-pill: #FFFFFF26;
+  --he-color-on-state-pill-text: #FFFFFFF2;
+
+  --he-color-overlay: #000000B2;
+  --he-color-glow-red: #EF4E4D;
+  --he-color-glow-banner: #D53534;
+
+  --he-shadow-hero: 0 0 28px rgba(0, 0, 0, 0.35);
+  --he-shadow-hero-xray: 0 0 44px rgba(239, 78, 77, 0.6);
+  --he-shadow-hero-estop: 0 0 40px rgba(239, 78, 77, 0.55);
+  --he-shadow-banner: 0 0 24px rgba(213, 53, 52, 0.45);
+  --he-shadow-toast: 1.41px 1.41px 18px rgba(0, 0, 0, 0.35);
+  --he-shadow-dialog: 0 0 30px rgba(0, 0, 0, 0.5);
+
+  --he-font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --he-font-mono: Consolas, "SFMono-Regular", Menlo, monospace;
+  --he-font-icon: "Segoe MDL2 Assets";
+  --he-font-wordmark: "Bahnschrift Light SemiCondensed", "Bahnschrift Light", Bahnschrift, "Segoe UI Light", sans-serif;
+
+  --he-font-weight-light: 300;
+  --he-font-weight-semibold: 600;
+  --he-font-weight-bold: 700;
+
+  --he-font-size-default: 12px;
+  --he-font-size-rail-caption: 9px;
+  --he-font-size-nav-label: 11px;
+  --he-font-size-caption: 12px;
+  --he-font-size-wordmark-rail: 12px;
+
+  --he-line-height-wordmark-rail: 14px;
+
+  --he-font-size-muted: 13px;
+  --he-font-size-body: 14px;
+  --he-font-size-control: 15px;
+  --he-font-size-section-title: 16px;
+  --he-font-size-dialog-title: 17px;
+  --he-font-size-nav-icon: 18px;
+  --he-font-size-card-title-lg: 19px;
+  --he-font-size-banner-icon: 20px;
+  --he-font-size-monogram: 22px;
+  --he-font-size-wordmark: 26px;
+
+  --he-line-height-wordmark: 30px;
+
+  --he-font-size-page-title: 28px;
+  --he-font-size-tile-value: 34px;
+  --he-font-size-hero: 46px;
+
+  --he-space-page: 24px;
+  --he-space-hero: 26px;
+  --he-space-card: 20px;
+  --he-space-section: 20px;
+  --he-space-card-stack: 14px;
+  --he-space-inner-panel: 14px;
+  --he-space-page-title-after: 18px;
+  --he-space-section-title-after: 10px;
+  --he-space-button-x: 18px;
+  --he-space-button-y: 10px;
+  --he-space-button-gap: 10px;
+  --he-space-icon-text: 9px;
+  --he-space-input-x: 10px;
+  --he-space-input-y: 8px;
+  --he-space-select-x: 12px;
+  --he-space-field-label-after: 6px;
+  --he-space-field-gap-x: 16px;
+  --he-space-field-gap-y: 12px;
+  --he-space-table-cell-x: 10px;
+  --he-space-table-cell-y: 6px;
+  --he-space-table-head-y: 8px;
+  --he-space-banner-x: 20px;
+  --he-space-banner-y: 14px;
+  --he-space-banner-offset-top: 20px;
+  --he-space-toast-x: 16px;
+  --he-space-toast-y: 13px;
+  --he-space-toast-gap: 8px;
+  --he-space-pill-x: 12px;
+  --he-space-pill-y: 6px;
+  --he-space-pill-gap: 10px;
+  --he-space-statusbar-x: 20px;
+  --he-space-nav-item-x: 10px;
+  --he-space-nav-item-y: 4px;
+  --he-space-tile-x: 14px;
+  --he-space-tile-y: 12px;
+  --he-space-tile-gap: 8px;
+
+  --he-radius-pill: 15px;
+  --he-radius-hero: 18px;
+  --he-radius-hero-icon: 28px;
+  --he-radius-card: 14px;
+  --he-radius-lg: 12px;
+  --he-radius-tile-icon: 11px;
+  --he-radius-md: 10px;
+  --he-radius-sm: 8px;
+  --he-radius-xs: 6px;
+  --he-radius-scroll-thumb: 4px;
+  --he-radius-indicator: 2px;
+
+  --he-border-width: 1px;
+  --he-border-width-table-head: 2px;
+
+  --he-size-touch-min: 48px;
+  --he-size-button-min-width: 120px;
+  --he-size-input-min-height: 44px;
+  --he-size-select-min-width: 160px;
+  --he-size-nav-item-height: 78px;
+  --he-size-table-row: 40px;
+  --he-size-signal-tile-min-height: 64px;
+
+  --he-size-nav-rail: 104px;
+  --he-size-statusbar: 52px;
+  --he-size-window-min-width: 1180px;
+  --he-size-window-min-height: 720px;
+  --he-size-nav-icon-chip: 40px;
+  --he-size-nav-indicator: 4px;
+  --he-size-nav-indicator-inset: 16px;
+  --he-size-brand-mark-rail: 46px;
+  --he-size-brand-mark-about: 62px;
+  --he-size-hero-icon: 96px;
+  --he-size-tile-icon: 38px;
+  --he-size-monogram: 46px;
+  --he-size-dialog-icon: 40px;
+  --he-size-dialog-max-width: 470px;
+  --he-size-pin-card-max-width: 420px;
+  --he-size-content-narrow: 820px;
+  --he-size-toast-min-width: 320px;
+  --he-size-toast-max-width: 440px;
+  --he-size-stripe: 6px;
+  --he-size-dot-state: 10px;
+  --he-size-dot-link: 9px;
+  --he-size-dot-connection: 12px;
+  --he-size-dot-table: 11px;
+  --he-size-progress: 12px;
+  --he-size-scrollbar: 8px;
+  --he-size-select-popup-max-height: 320px;
+  --he-size-trefoil-statusbar: 15px;
+  --he-size-trefoil-hero: 56px;
+
+  --he-opacity-hover: 0.88;
+  --he-opacity-pressed: 0.72;
+  --he-opacity-disabled: 0.35;
+
+  --he-motion-toast-lifetime: 5000ms;
+  --he-motion-toast-max: 4;
+  --he-motion-pulse-duration: 700ms;
+  --he-motion-pulse-from: 0.25;
+  --he-motion-pulse-to: 0.85;
+  --he-motion-trefoil-spin: 6s;
+  --he-motion-clock-tick: 1000ms;
+}
+
+:root,
+[data-theme] {
+
+  --he-state-ready: var(--he-color-state-green);
+  --he-state-ready-gradient: var(--he-gradient-state-green);
+  --he-state-standby: var(--he-color-state-gray);
+  --he-state-standby-gradient: var(--he-gradient-state-gray);
+  --he-state-powered-off: var(--he-color-state-gray);
+  --he-state-powered-off-gradient: var(--he-gradient-state-gray);
+  --he-state-initializing: var(--he-color-state-amber);
+  --he-state-initializing-gradient: var(--he-gradient-state-amber);
+  --he-state-warming-up: var(--he-color-state-amber);
+  --he-state-warming-up-gradient: var(--he-gradient-state-amber);
+  --he-state-xray-on: var(--he-color-state-red);
+  --he-state-xray-on-gradient: var(--he-gradient-state-red);
+  --he-state-fault: var(--he-color-state-red);
+  --he-state-fault-gradient: var(--he-gradient-state-red);
+  --he-state-estop: var(--he-color-state-red);
+  --he-state-estop-gradient: var(--he-gradient-state-red);
+  --he-state-comms-lost: var(--he-color-state-red);
+  --he-state-comms-lost-gradient: var(--he-gradient-state-red);
+
+  --he-severity-critical: var(--he-color-state-red);
+  --he-severity-warning: var(--he-color-state-amber);
+  --he-severity-info: var(--he-color-state-blue);
+  --he-severity-debug: var(--he-color-text-muted);
+
+  --he-signal-ok: var(--he-color-state-green);
+  --he-signal-warn: var(--he-color-state-amber);
+  --he-signal-alarm: var(--he-color-state-red);
+  --he-signal-idle: var(--he-color-state-gray);
+
+  --he-link-up: var(--he-color-state-green);
+  --he-link-connecting: var(--he-color-state-amber);
+  --he-link-down: var(--he-color-state-red);
+
+  --he-toast-success: var(--he-color-state-green);
+  --he-toast-warning: var(--he-color-state-amber);
+  --he-toast-error: var(--he-color-state-red);
+  --he-toast-info: var(--he-color-state-blue);
+}

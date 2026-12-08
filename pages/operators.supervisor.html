@@ -1,0 +1,84 @@
+<!doctype html><html lang="en" data-theme="dark" data-brand="qd" data-profile="customer">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>try{sessionStorage.removeItem("demo-boot")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operators · Cargo screening · Demo</title>
+<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=a155eb004c7f">
+<script>try{var t=localStorage.getItem("he-theme"),c=document.documentElement.classList;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);
+if(localStorage.getItem("ui-rail")==="folded")c.add("ui-rail-folded");if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");}catch(e){}</script>
+<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/he/tokens.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/he/components.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/ui/ui.css?v=a155eb004c7f">
+</head>
+<body class="he-app ui-screen-operators">
+<nav class="he-rail" aria-label="Main">
+  <div class="he-rail__brand">
+  <svg class="he-rail__mark" viewBox="0 0 102.4 102.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="1.2" y="1.2" width="73" height="73" rx="7"/><rect x="14.7" y="14.7" width="73" height="73" rx="7"/><rect x="28.2" y="28.2" width="73" height="73" rx="7"/></svg>
+  <div class="he-rail__wordmark">QUANTUM DETECTION</div>
+  <div class="he-rail__caption">Cargo screening · Demo</div>
+</div>
+  <ul class="he-nav">
+    <li><a class="he-nav__item" href="scan"><span class="he-nav__chip"><i class="fas fa-eye"></i></span><span class="he-nav__label">Scan</span></a></li>
+    <li><a class="he-nav__item" href="scans"><span class="he-nav__chip"><i class="fas fa-th-list"></i></span><span class="he-nav__label">Scans</span></a></li>
+    <li><a class="he-nav__item" href="log"><span class="he-nav__chip"><i class="fas fa-clipboard-list"></i></span><span class="he-nav__label">Log</span></a></li>
+    <li><a class="he-nav__item is-active" href="operators" aria-current="page"><span class="he-nav__chip"><i class="fas fa-users"></i></span><span class="he-nav__label">Operators</span></a></li>
+    <li><a class="he-nav__item" href="license"><span class="he-nav__chip"><i class="fas fa-key"></i></span><span class="he-nav__label">License</span></a></li>
+  </ul>
+  <button class="ui-railfold" type="button" data-ui-rail-toggle aria-label="Fold the menu" title="Fold the menu ( [ )"><i class="fas fa-angle-double-left" aria-hidden="true"></i></button>
+</nav>
+<main class="he-main">
+  <div class="he-page">
+
+<div class="he-page__header">
+  <h1 class="he-page__title">Operators</h1>
+  <span class="he-muted" id="op_count"></span>
+</div>
+<div class="he-cards">
+  <section class="he-card">
+    <div class="he-card__head"><h2 class="he-section-title">Add an operator</h2></div>
+    <form class="ui-ops-form" id="op_form" autocomplete="off">
+      <label class="he-field"><span class="he-field__label">Name</span><input class="he-input" id="op_name" maxlength="40" required></label>
+      <label class="he-field"><span class="he-field__label">Role</span>
+        <span class="he-select-wrap"><select class="he-select" id="op_role"><option value="operator">Operator</option><option value="supervisor">Supervisor</option></select></span></label>
+      <label class="he-field"><span class="he-field__label">PIN</span><input class="he-input" id="op_pin" type="password" minlength="4" maxlength="64" required autocomplete="new-password"></label>
+      <label class="he-field"><span class="he-field__label">Repeat the PIN</span><input class="he-input" id="op_pin2" type="password" minlength="4" maxlength="64" required autocomplete="new-password"></label>
+      <button class="he-btn he-btn--accent" type="submit"><i class="fas fa-user-plus he-btn__icon"></i>Add</button>
+    </form>
+    <p class="he-muted ui-ops-note">An operator logs in with this name and PIN. A supervisor also manages these accounts and may reopen a decided scan.</p>
+  </section>
+  <section class="he-card">
+    <div class="ui-table-wrap">
+      <table class="he-table">
+        <thead><tr><th>Name</th><th>Role</th><th>Added</th><th>Last log-in</th><th>State</th><th><span class="he-visually-hidden">Actions</span></th></tr></thead>
+        <tbody id="op_rows"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+  </div>
+  <div class="he-banner" role="alert" hidden><i class="fas fa-exclamation-triangle he-banner__icon"></i><span class="he-banner__text"></span></div>
+  <div class="he-toasts" aria-live="polite"></div>
+</main>
+<footer class="he-statusbar">
+  <div class="he-statusbar__left">
+    <span class="he-pill" id="ui-engine" title="Analysis engine"><span class="he-dot is-idle"></span><span class="he-pill__name">Engine</span><span class="he-pill__value">checking…</span></span>
+  </div>
+  <div class="he-statusbar__right">
+    <button class="ui-theme" type="button" data-ui-theme-toggle><i class="fas fa-adjust" aria-hidden="true"></i></button>
+    <span class="he-pill ui-user" id="ui-user" title="Logged in"><i class="fas fa-user-circle" aria-hidden="true"></i><span class="he-pill__name">__DEMO_USER__</span><span class="he-pill__value">Supervisor</span></span>
+    <form class="ui-logout" method="post" action="logout"><button type="submit" title="Log out" aria-label="Log out"><i class="fas fa-sign-out-alt" aria-hidden="true"></i></button></form>
+    <span class="he-statusbar__divider"></span>
+    <span class="he-statusbar__site">quantum-detection.com</span>
+    <span class="he-statusbar__divider"></span>
+    <span class="he-statusbar__clock" data-he-clock></span>
+  </div>
+</footer>
+<script src="static/he/he-ui.js?v=a155eb004c7f"></script>
+<script src="static/ui/shell.js?v=a155eb004c7f"></script>
+<script src="static/ui/operators.js?v=a155eb004c7f"></script>
+</body>
+</html>

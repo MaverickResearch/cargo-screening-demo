@@ -1,0 +1,68 @@
+<!doctype html><html lang="en" data-theme="light" data-brand="qd" data-profile="customer">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>try{sessionStorage.removeItem("demo-boot")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report · Cargo screening · Demo</title>
+<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=a155eb004c7f">
+<script>try{var t=localStorage.getItem("he-theme"),c=document.documentElement.classList;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);
+if(localStorage.getItem("ui-rail")==="folded")c.add("ui-rail-folded");if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");}catch(e){}</script>
+<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/he/tokens.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/he/components.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/ui/ui.css?v=a155eb004c7f">
+<script>document.documentElement.setAttribute("data-theme", "light");</script>
+</head>
+<body class="ui-report">
+<div class="ui-report__bar">
+  <a class="he-btn" id="rp_back" href="scan"><i class="fas fa-arrow-left he-btn__icon"></i>Back to the scan</a>
+  <a class="he-btn" id="rp_picture" href="#" target="_blank" rel="noopener" hidden><i class="fas fa-file-image he-btn__icon"></i>Picture of the analysis</a>
+  <button class="he-btn he-btn--accent" id="rp_print" type="button"><i class="fas fa-print he-btn__icon"></i>Print</button>
+</div>
+<main class="ui-report__page">
+  <header class="ui-report__head">
+    <div class="ui-report__brand">
+      <svg viewBox="0 0 102.4 102.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="1.2" y="1.2" width="73" height="73" rx="7"/><rect x="14.7" y="14.7" width="73" height="73" rx="7"/><rect x="28.2" y="28.2" width="73" height="73" rx="7"/></svg>
+      <span>QUANTUM DETECTION</span>
+    </div>
+    <div class="ui-report__titles">
+      <div class="ui-report__product">Cargo screening · Demo</div>
+      <h1 class="ui-report__title">Scan report</h1>
+      <div class="he-muted" id="rp_made"></div>
+    </div>
+    <div class="ui-report__decision" id="rp_decision"></div>
+  </header>
+  <p class="he-muted" id="rp_status">Loading…</p>
+  <section class="ui-report__facts" id="rp_facts"></section>
+  <section class="ui-report__image" id="rp_image_sec" hidden>
+    <canvas id="rp_canvas"></canvas>
+    <div class="he-legend ui-report__legend">
+      <span class="he-legend__item"><span class="he-legend__swatch ui-sw-threat"></span>Threat</span>
+      <span class="he-legend__item"><span class="he-legend__swatch ui-sw-false"></span>False alarm</span>
+      <span class="he-legend__item"><span class="he-legend__swatch ui-sw-open"></span>No verdict</span>
+      <span class="he-legend__item"><span class="he-legend__swatch ui-sw-mark"></span>Marked by the operator</span>
+    </div>
+  </section>
+  <section class="ui-report__sec" id="rp_find_sec" hidden>
+    <h2 class="he-section-title">Findings</h2>
+    <table class="he-table ui-report__table"><thead><tr><th>#</th><th>Close-up</th><th>Finding</th><th>Verdict</th><th>Note</th></tr></thead><tbody id="rp_find"></tbody></table>
+  </section>
+  <section class="ui-report__sec" id="rp_marks_sec" hidden>
+    <h2 class="he-section-title">Marked by the operator</h2>
+    <table class="he-table ui-report__table"><thead><tr><th>Mark</th><th>What</th><th>By</th></tr></thead><tbody id="rp_marks"></tbody></table>
+  </section>
+  <section class="ui-report__sec" id="rp_note_sec" hidden>
+    <h2 class="he-section-title">Note for the scan</h2>
+    <p class="ui-report__note" id="rp_note"></p>
+  </section>
+  <section class="ui-report__sec" id="rp_cargo_sec" hidden>
+    <h2 class="he-section-title">Cargo</h2>
+    <div class="ui-facts" id="rp_cargo"></div>
+  </section>
+  <footer class="ui-report__foot he-muted" id="rp_foot"></footer>
+</main>
+<script src="static/ui/shell.js?v=a155eb004c7f"></script>
+<script src="static/ui/report.js?v=a155eb004c7f"></script>
+</body>
+</html>

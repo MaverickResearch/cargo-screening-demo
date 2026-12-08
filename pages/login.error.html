@@ -1,0 +1,40 @@
+<!doctype html><html lang="en" data-theme="dark" data-brand="qd" data-profile="customer">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>try{sessionStorage.removeItem("demo-boot")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · Cargo screening · Demo</title>
+<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=a155eb004c7f">
+<script>try{var t=localStorage.getItem("he-theme"),c=document.documentElement.classList;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);
+if(localStorage.getItem("ui-rail")==="folded")c.add("ui-rail-folded");if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");}catch(e){}</script>
+<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/he/tokens.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/he/components.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/ui/ui.css?v=a155eb004c7f">
+</head>
+<body class="he-app ui-login">
+<div class="he-rail__brand">
+  <svg class="he-rail__mark" viewBox="0 0 102.4 102.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="1.2" y="1.2" width="73" height="73" rx="7"/><rect x="14.7" y="14.7" width="73" height="73" rx="7"/><rect x="28.2" y="28.2" width="73" height="73" rx="7"/></svg>
+  <div class="he-rail__wordmark">QUANTUM DETECTION</div>
+  <div class="he-rail__caption">Cargo screening · Demo</div>
+</div>
+<form class="he-card he-pin" method="post" action="login">
+  <h1 class="he-section-title">Log in</h1>
+  <p class="he-muted">Enter your name and PIN. Supervisor: leave the name empty and use the installation PIN.</p>
+  <div class="he-field">
+    <label class="he-field__label" for="name">Name</label>
+    <input class="he-input" id="name" name="name" type="text" autocomplete="username" maxlength="40" value="" autofocus>
+  </div>
+  <div class="he-field">
+    <label class="he-field__label" for="pin">PIN</label>
+    <input class="he-input is-invalid" id="pin" name="pin" type="password" autocomplete="off" required aria-describedby="pin_error">
+    <span class="he-field__error" id="pin_error" role="alert">__DEMO_ERROR__</span>
+  </div>
+  <div class="he-btn-row he-btn-row--end">
+    <button class="he-btn he-btn--accent" type="submit"><i class="fas fa-sign-in-alt he-btn__icon"></i>Log in</button>
+  </div>
+</form>
+<script src="static/he/he-ui.js?v=a155eb004c7f"></script>
+</body>
+</html>

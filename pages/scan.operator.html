@@ -1,0 +1,204 @@
+<!doctype html><html lang="en" data-theme="dark" data-brand="qd" data-profile="customer">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script>try{sessionStorage.removeItem("demo-boot")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan · Cargo screening · Demo</title>
+<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=a155eb004c7f">
+<script>try{var t=localStorage.getItem("he-theme"),c=document.documentElement.classList;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);
+if(localStorage.getItem("ui-rail")==="folded")c.add("ui-rail-folded");if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");}catch(e){}</script>
+<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/he/tokens.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/he/components.css?v=a155eb004c7f">
+<link rel="stylesheet" href="static/ui/ui.css?v=a155eb004c7f">
+</head>
+<body class="he-app ui-screen-scan">
+<nav class="he-rail" aria-label="Main">
+  <div class="he-rail__brand">
+  <svg class="he-rail__mark" viewBox="0 0 102.4 102.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="1.2" y="1.2" width="73" height="73" rx="7"/><rect x="14.7" y="14.7" width="73" height="73" rx="7"/><rect x="28.2" y="28.2" width="73" height="73" rx="7"/></svg>
+  <div class="he-rail__wordmark">QUANTUM DETECTION</div>
+  <div class="he-rail__caption">Cargo screening · Demo</div>
+</div>
+  <ul class="he-nav">
+    <li><a class="he-nav__item is-active" href="scan" aria-current="page"><span class="he-nav__chip"><i class="fas fa-eye"></i></span><span class="he-nav__label">Scan</span></a></li>
+    <li><a class="he-nav__item" href="scans"><span class="he-nav__chip"><i class="fas fa-th-list"></i></span><span class="he-nav__label">Scans</span></a></li>
+    <li><a class="he-nav__item" href="log"><span class="he-nav__chip"><i class="fas fa-clipboard-list"></i></span><span class="he-nav__label">Log</span></a></li>
+    <li><a class="he-nav__item" href="license"><span class="he-nav__chip"><i class="fas fa-key"></i></span><span class="he-nav__label">License</span></a></li>
+  </ul>
+  <button class="ui-railfold" type="button" data-ui-rail-toggle aria-label="Fold the menu" title="Fold the menu ( [ )"><i class="fas fa-angle-double-left" aria-hidden="true"></i></button>
+</nav>
+<main class="he-main">
+  <div class="he-page ui-page-fill ui-scanpage">
+
+<header class="ui-scanbar">
+  <div class="ui-title">
+    <h1 class="ui-scanbar__name" id="vname">No scan open</h1>
+    <span class="he-muted ui-scanbar__meta" id="vmeta"></span>
+  </div>
+  <div class="ui-actions">
+    <span class="he-muted ui-drophint">or drop a scan here · 16-bit TIFF, PNG, JPEG</span>
+    <a class="he-btn ui-btn-sm" id="reportlink" href="#" target="_blank" rel="noopener" hidden title="The report of this scan: the image, every finding with its verdict, the operator's marks and notes, the decision"><i class="fas fa-file-alt he-btn__icon"></i>Report</a>
+    <div class="ui-opts">
+      <button class="he-btn ui-btn-sm" id="optbtn" type="button" aria-expanded="false" aria-controls="optpop"><i class="fas fa-sliders-h he-btn__icon"></i>Options</button>
+      <div class="he-card ui-pop" id="optpop" hidden>
+        <label class="he-check"><input type="checkbox" id="o_segment" checked><span>Find the container first<small>analysis runs inside the container only</small></span></label>
+        <div class="ui-pop__sect" id="o_service">
+          <div class="ui-pop__head">For every scan<small id="o_who">From the scanner and from this screen. Kept by the service.</small></div>
+          <label class="he-check"><input type="checkbox" id="o_nocont" disabled><span>Analyse the whole frame if no container is found<small>off: the scan is reported as “no container”, and the operator selects the region to analyse</small></span></label>
+          <label class="ui-numrow"><span>Container threshold<small>a scan whose best container score is lower counts as “no container”</small></span><input class="he-input" type="number" id="o_cthr" min="0.30" max="0.98" step="0.01" inputmode="decimal" disabled></label>
+        </div>
+        
+      </div>
+    </div>
+    <button class="he-btn he-btn--accent ui-btn-sm" id="pick" type="button"><i class="fas fa-folder-open he-btn__icon"></i>Choose scan…</button>
+    <input type="file" id="file" accept=".tif,.tiff,.png,.jpg,.jpeg,image/*" hidden>
+    <button class="he-btn ui-btn-sm ui-panelbtn" id="panelbtn" type="button" aria-controls="panel" aria-expanded="true" title="Fold the panel ( ] )"><i class="fas fa-columns"></i><span class="he-visually-hidden">Panel</span></button>
+  </div>
+</header>
+
+<div class="ui-scan-grid">
+  <section class="ui-viewer-card" id="viewer">
+    <div class="ui-tools" id="tools" role="toolbar" aria-label="Image tools" aria-orientation="vertical">
+      <button class="ui-tool is-on" type="button" data-mode="pan" title="Move and select (V)"><i class="fas fa-mouse-pointer"></i><span>Select</span></button>
+      <button class="ui-tool" type="button" data-mode="ruler" title="Ruler: drag between two points (L)"><i class="fas fa-ruler"></i><span>Ruler</span></button>
+      <button class="ui-tool" type="button" data-mode="mark" title="Mark an area the analysis missed: drag a box (M)"><i class="fas fa-vector-square"></i><span>Mark</span></button>
+      <button class="ui-tool" type="button" data-mode="note" title="Pin a note on the image: click a place (N)"><i class="fas fa-comment-alt"></i><span>Note</span></button>
+      <span class="ui-tools__sep"></span>
+      <button class="ui-tool" type="button" id="tb_levels" aria-expanded="false" aria-controls="levels" title="Brightness and contrast (B)"><i class="fas fa-sun"></i><span>Levels</span></button>
+      <button class="ui-tool" type="button" id="tb_auto" title="Contrast of what is on screen, automatically (A)"><i class="fas fa-magic"></i><span>Auto</span></button>
+      <button class="ui-tool" type="button" id="tb_invert" aria-pressed="false" title="Invert (I)"><i class="fas fa-adjust"></i><span>Invert</span></button>
+      <button class="ui-tool" type="button" id="tb_sharp" aria-pressed="false" title="Sharpen (S)"><i class="fas fa-bullseye"></i><span>Sharpen</span></button>
+      <button class="ui-tool" type="button" id="tb_reset" title="Image as scanned (R)"><i class="fas fa-undo"></i><span>Reset</span></button>
+    </div>
+    <div class="he-viewer ui-stage" id="wrap">
+      <canvas id="ov" hidden></canvas><img id="scan" alt="" hidden>
+      <div class="ui-empty" id="empty">Choose or drop a scan to analyse it, or open a saved one from <a href="scans">Scans</a>.</div>
+      <div class="ui-layers" id="layers" hidden>
+        <label class="he-check"><input type="checkbox" id="t_boxes" checked>findings</label>
+        <label class="he-check"><input type="checkbox" id="t_marks" checked>marks</label>
+        
+        <label class="he-check"><input type="checkbox" id="t_cont" checked>container</label>
+      </div>
+      <div class="ui-zoombar" id="zoombar" hidden>
+        <button class="he-btn ui-btn-sm" id="z_full" type="button" title="Whole scan (Esc)"><i class="fas fa-compress-arrows-alt he-btn__icon"></i><span class="ui-zfull-text">Whole scan</span></button>
+        <button class="he-btn ui-btn-sm" id="z_out" type="button" title="Zoom out (−)" aria-label="Zoom out"><i class="fas fa-search-minus"></i></button>
+        <span class="ui-zl" id="z_lvl">×1.0</span>
+        <button class="he-btn ui-btn-sm" id="z_in" type="button" title="Zoom in (+)" aria-label="Zoom in"><i class="fas fa-search-plus"></i></button>
+        <span class="ui-sep"></span>
+        <button class="he-btn ui-btn-sm" id="z_prev" type="button" title="Previous finding (←)" aria-label="Previous finding"><i class="fas fa-chevron-left"></i></button>
+        <span class="ui-zl" id="z_which"></span>
+        <button class="he-btn ui-btn-sm" id="z_next" type="button" title="Next finding (→)" aria-label="Next finding"><i class="fas fa-chevron-right"></i></button>
+        <span class="ui-sep"></span>
+        <button class="he-btn ui-btn-sm" id="z_fs" type="button" title="Full screen (F)" aria-label="Full screen"><i class="fas fa-expand"></i></button>
+      </div>
+      <div class="he-card ui-levels" id="levels" hidden>
+        <div class="ui-levels__head"><b>Brightness and contrast</b><span class="he-badge he-badge--muted" id="lv_src">8-bit</span></div>
+        <canvas class="ui-hist" id="lv_hist" width="300" height="64"></canvas>
+        <label class="ui-slider"><span>Brightness</span><input type="range" id="lv_bright" min="-100" max="100" step="1" value="0"><output id="lv_bright_v">0</output></label>
+        <label class="ui-slider"><span>Contrast</span><input type="range" id="lv_contrast" min="0" max="100" step="1" value="0"><output id="lv_contrast_v">0</output></label>
+        <label class="ui-slider"><span>Sharpen</span><input type="range" id="lv_sharp" min="0" max="100" step="5" value="0"><output id="lv_sharp_v">0</output></label>
+        <div class="ui-levels__win he-muted" id="lv_win"></div>
+        <div class="ui-levels__btns">
+          <button class="he-btn ui-btn-sm" type="button" id="lv_auto"><i class="fas fa-magic he-btn__icon"></i>Auto</button>
+          <label class="he-check"><input type="checkbox" id="lv_invert">Invert</label>
+          <button class="he-btn ui-btn-sm" type="button" id="lv_reset"><i class="fas fa-undo he-btn__icon"></i>Reset</button>
+        </div>
+      </div>
+      <form class="he-card ui-markpop" id="markpop" hidden>
+        <div class="ui-markpop__title" id="mp_title">Note</div>
+        <textarea class="he-input" id="mp_text" rows="3" maxlength="2000" placeholder="What is here"></textarea>
+        <div class="ui-markpop__btns">
+          <button class="he-btn ui-btn-sm" type="button" id="mp_cancel">Cancel</button>
+          <button class="he-btn he-btn--accent ui-btn-sm" type="submit" id="mp_save">Save</button>
+        </div>
+      </form>
+      <div class="ui-readout" id="readout" hidden><span id="ro_pos"></span><span id="ro_val"></span><span id="ro_ruler"></span></div>
+    </div>
+  </section>
+
+  <aside class="ui-side" id="panel">
+    <div class="he-hero he-hero--compact he-hero--idle" id="hero">
+      <div class="he-hero__icon"><i class="fas fa-image" id="heroicon"></i></div>
+      <div class="ui-hero-text">
+        <div class="he-hero__label" id="herolabel">Result</div>
+        <div class="he-hero__value" id="herovalue">No scan open</div>
+        <div class="he-hero__chip" id="herochip" hidden></div>
+      </div>
+    </div>
+    <div class="ui-prog" id="prog" hidden><div class="he-progress"><div class="he-progress__bar" id="pbar"></div></div><div class="he-muted" id="stagetext"></div></div>
+    <div id="note"></div>
+    <section class="he-card ui-waitcard" id="waitsec" hidden>
+      <div class="he-card__head"><h2 class="he-section-title">Waiting for a decision</h2></div>
+      <p class="ui-waitcard__text" id="wait_text"></p>
+      <button class="he-btn he-btn--accent" id="wait_open" type="button"><i class="fas fa-clipboard-check he-btn__icon"></i>Review next</button>
+      <button class="he-btn ui-waitcard__then" id="wait_then" type="button" hidden></button>
+    </section>
+    <section class="he-card ui-fcard" id="fsec" hidden>
+      <div class="he-card__head"><h2 class="he-section-title">Findings</h2><span class="he-muted" id="fcount"></span></div>
+      <div id="findings"></div>
+    </section>
+    <section class="he-card" id="mksec" hidden>
+      <div class="he-card__head"><h2 class="he-section-title">Marked by the operator</h2><span class="he-muted" id="mkcount"></span></div>
+      <div id="marks"></div>
+      <p class="he-muted ui-hint">Mark an area the analysis missed (M) or pin a note on the image (N).</p>
+    </section>
+    <section class="he-card" id="snsec" hidden>
+      <div class="he-card__head"><h2 class="he-section-title">Note for this scan</h2><span class="he-muted" id="sn_by"></span></div>
+      <textarea class="he-input ui-scannote" id="scannote" rows="3" maxlength="2000" placeholder="Seen by everyone who opens this scan, and in its report"></textarea>
+    </section>
+    <section class="he-card" id="csec" hidden>
+      <div class="he-card__head"><h2 class="he-section-title">Cargo</h2></div>
+      <div class="ui-facts" id="cargo"></div>
+    </section>
+    <section class="he-card" id="msec" hidden>
+      <div class="he-card__head"><h2 class="he-section-title">From the scanner</h2></div>
+      <div class="ui-facts" id="pkg"></div>
+      <div class="ui-manifests" id="manifests"></div>
+    </section>
+  </aside>
+</div>
+
+<footer class="ui-decide" id="decide" hidden>
+  <div class="ui-decide__progress">
+    <div class="ui-decide__count" id="d_count">Findings reviewed</div>
+    <div class="he-progress ui-decide__bar"><div class="he-progress__bar" id="d_bar"></div></div>
+    <div class="he-muted ui-decide__sub" id="d_sub"></div>
+  </div>
+  <div class="ui-decide__state" id="d_state" hidden></div>
+  <div class="ui-decide__actions">
+    <button class="he-btn he-btn--success" id="d_clear" type="button" disabled><i class="fas fa-check he-btn__icon"></i>Clear</button>
+    <button class="he-btn he-btn--danger" id="d_inspect" type="button" disabled><i class="fas fa-search he-btn__icon"></i>Send to inspection</button>
+    <button class="he-btn" id="d_reopen" type="button" hidden><i class="fas fa-lock-open he-btn__icon"></i>Reopen</button>
+    <span class="ui-sep ui-sep--tall"></span>
+    <button class="he-btn ui-decide__then" id="d_then" type="button" hidden></button>
+    <button class="he-btn he-btn--accent" id="d_next" type="button" disabled>Next scan<i class="fas fa-arrow-right ui-btn__after"></i></button>
+  </div>
+</footer>
+<div class="ui-dropzone">Drop the scan to analyse it</div>
+
+  </div>
+  <div class="he-banner" role="alert" hidden><i class="fas fa-exclamation-triangle he-banner__icon"></i><span class="he-banner__text"></span></div>
+  <div class="he-toasts" aria-live="polite"></div>
+</main>
+<footer class="he-statusbar">
+  <div class="he-statusbar__left">
+    <span class="he-pill" id="ui-engine" title="Analysis engine"><span class="he-dot is-idle"></span><span class="he-pill__name">Engine</span><span class="he-pill__value">checking…</span></span>
+  </div>
+  <div class="he-statusbar__right">
+    <button class="ui-theme" type="button" data-ui-theme-toggle><i class="fas fa-adjust" aria-hidden="true"></i></button>
+    <span class="he-pill ui-user" id="ui-user" title="Logged in"><i class="fas fa-user-circle" aria-hidden="true"></i><span class="he-pill__name">__DEMO_USER__</span><span class="he-pill__value">Operator</span></span>
+    <form class="ui-logout" method="post" action="logout"><button type="submit" title="Log out" aria-label="Log out"><i class="fas fa-sign-out-alt" aria-hidden="true"></i></button></form>
+    <span class="he-statusbar__divider"></span>
+    <span class="he-statusbar__site">quantum-detection.com</span>
+    <span class="he-statusbar__divider"></span>
+    <span class="he-statusbar__clock" data-he-clock></span>
+  </div>
+</footer>
+<script src="static/he/he-ui.js?v=a155eb004c7f"></script>
+<script src="static/ui/shell.js?v=a155eb004c7f"></script>
+<script src="demo/ui.js?v=a155eb004c7f"></script>
+<script src="static/ui/scan.js?v=a155eb004c7f"></script>
+<script src="static/ui/review.js?v=a155eb004c7f"></script>
+</body>
+</html>

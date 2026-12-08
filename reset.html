@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Start the demo over: a new history of scans, every change made in this browser gone. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Start over · Cargo screening · Demo</title>
+<link rel="icon" type="image/png" href="/cargo-screening-demo/static/he/brand/qd_icon.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #111318; color: #eceff1;
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 34rem; padding: 24px; }
+  button { font: inherit; padding: 8px 18px; border-radius: 6px; border: 0; background: #4fc3f7; color: #0b1a22; cursor: pointer; }
+  button[disabled] { opacity: .5; cursor: default; }
+  a { color: #4fc3f7; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Start the demo over</h1>
+  <p>Everything done in this demo is kept in this browser only. Starting over removes it: the scans you sent or uploaded,
+     the reviews, notes, decisions and accounts you added. The demo then starts again with its sample history, and
+     you log in again.</p>
+  <p><button id="go" type="button">Start over</button> &nbsp; <a href="/cargo-screening-demo/">Back to the demo</a></p>
+  <p id="msg" role="status"></p>
+</main>
+<script>
+(function () {
+  var BASE = "/cargo-screening-demo/", go = document.getElementById("go"), msg = document.getElementById("msg");
+  function hard() {   // the demo's server does not answer: remove it and what it kept, it starts again from nothing
+    var steps = [];
+    if (navigator.serviceWorker) steps.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+      return Promise.all(rs.map(function (r) { return r.unregister(); }));
+    }));
+    steps.push(new Promise(function (resolve) {
+      try { var q = indexedDB.deleteDatabase("he-demo"); q.onsuccess = q.onerror = q.onblocked = function () { resolve(); }; }
+      catch (e) { resolve(); }
+    }));
+    return Promise.all(steps);
+  }
+  go.onclick = function () {
+    go.disabled = true; msg.textContent = "Starting over…";
+    var soft = navigator.serviceWorker && navigator.serviceWorker.controller
+      ? fetch(BASE + "api/demo/reset", {method: "POST"}).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); })
+      : Promise.reject(new Error("not running"));
+    soft.catch(hard).then(function () {
+      try { sessionStorage.clear(); } catch (e) { /* private window */ }
+      msg.textContent = "Done. Opening the demo…";
+      setTimeout(function () { location.replace(BASE); }, 600);
+    });
+  };
+})();
+</script>
+</body>
+</html>
