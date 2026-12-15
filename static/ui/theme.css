@@ -1,0 +1,126 @@
+/* The look of the operator pages, on top of the HE UI kit: loaded after he/tokens.css and he/components.css, before
+   ui.css. It gives the kit's tokens other values, so every page follows:
+   - graphite surfaces without gradients, thin borders, small radii; neutral greys, so the grey levels of a scan are
+     not tinted by what surrounds them;
+   - one accent, a teal, for what the operator does and what is switched on; orange (--ui-color-finding, level
+     is-finding) for what the analysis found at a high risk; red for a threat the operator confirmed and for faults;
+   - bright fills carry dark words in the dark theme (--he-color-on-state), deep fills white words in the light one;
+   - IBM Plex Sans and Mono, carried with the pages (static/vendor/ibm-plex, SIL Open Font License 1.1, the licence
+     is beside the files; IBM Plex Sans 3.006, Mono 2.005); Segoe UI and Cascadia Mono / Consolas while they load. */
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("../vendor/ibm-plex/IBMPlexSans-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("../vendor/ibm-plex/IBMPlexSans-Medium.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("../vendor/ibm-plex/IBMPlexSans-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("../vendor/ibm-plex/IBMPlexSans-Bold.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../vendor/ibm-plex/IBMPlexMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("../vendor/ibm-plex/IBMPlexMono-Medium.woff2") format("woff2"); }
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --he-color-bg: #08090A;
+  --he-color-surface: #15181B;
+  --he-color-surface-alt: #20242A;
+  --he-color-border: #353C45;
+  --he-color-border-soft: #262B31;
+  --he-color-text: #E8EAED;
+  --he-color-text-muted: #A3ABB5;
+  --he-color-accent: #34C6C3;
+  --he-color-on-state: #0B1014;
+  --he-color-state-green: #6FCF97;
+  --he-color-state-amber: #E3C55A;
+  --he-color-state-red: #FF6F61;
+  --he-color-state-gray: #8B949E;
+  --he-color-state-blue: #A9BAC2;
+  --he-color-brand-mark: #FFFFFF;
+  --he-color-shadow: #000000CC;
+  --ui-color-finding: #F2A33A;
+  --ui-color-app: #0E1012;
+  --he-color-on-state-chip: #00000024;
+  --he-color-on-state-label: #0B1014CC;
+  --he-color-on-state-pill: #0000001F;
+  --he-color-on-state-pill-text: #0B1014;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --he-color-bg: #ECEEF1;
+  --he-color-surface: #FFFFFF;
+  --he-color-surface-alt: #E9ECEF;
+  --he-color-border: #C4CAD1;
+  --he-color-border-soft: #DCE0E5;
+  --he-color-text: #15181C;
+  --he-color-text-muted: #56606B;
+  --he-color-accent: #0E7C7B;
+  --he-color-on-state: #FFFFFF;
+  --he-color-state-green: #1B8A4E;
+  --he-color-state-amber: #8F7400;
+  --he-color-state-red: #CC3B2F;
+  --he-color-state-gray: #68727D;
+  --he-color-state-blue: #3D4A50;
+  --he-color-brand-mark: #3D4A50;
+  --he-color-shadow: #33445533;
+  --ui-color-finding: #B56A00;
+  --ui-color-app: #F4F5F7;
+  --he-color-on-state-chip: #FFFFFF33;
+  --he-color-on-state-label: #FFFFFFD9;
+  --he-color-on-state-pill: #FFFFFF26;
+  --he-color-on-state-pill-text: #FFFFFFF2;
+}
+:root,
+[data-theme] {
+  --he-gradient-app-bg: linear-gradient(var(--ui-color-app), var(--ui-color-app));
+  --he-gradient-surface: linear-gradient(var(--he-color-surface), var(--he-color-surface));
+  --he-gradient-nav: linear-gradient(var(--he-color-surface), var(--he-color-surface));
+  --he-gradient-accent: linear-gradient(var(--he-color-accent), var(--he-color-accent));
+  --he-gradient-logo: linear-gradient(var(--he-color-accent), var(--he-color-accent));
+  --he-gradient-state-green: linear-gradient(var(--he-color-state-green), var(--he-color-state-green));
+  --he-gradient-state-amber: linear-gradient(var(--he-color-state-amber), var(--he-color-state-amber));
+  --he-gradient-state-red: linear-gradient(var(--he-color-state-red), var(--he-color-state-red));
+  --he-gradient-state-gray: linear-gradient(var(--he-color-state-gray), var(--he-color-state-gray));
+  --he-gradient-state-blue: linear-gradient(var(--he-color-state-blue), var(--he-color-state-blue));
+
+  --he-font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --he-font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+
+  --he-font-size-default: 13px;
+  --he-font-size-control: 14px;
+  --he-font-size-section-title: 14px;
+  --he-font-size-page-title: 22px;
+
+  --he-size-touch-min: 38px;
+  --he-size-button-min-width: 96px;
+  --he-size-input-min-height: 38px;
+  --he-space-page: 20px;
+  --he-space-card: 16px;
+  --he-space-button-x: 14px;
+  --he-space-button-y: 8px;
+
+  --he-radius-pill: 6px;
+  --he-radius-hero: 8px;
+  --he-radius-hero-icon: 8px;
+  --he-radius-card: 8px;
+  --he-radius-lg: 8px;
+  --he-radius-md: 6px;
+  --he-radius-sm: 6px;
+  --he-radius-xs: 4px;
+
+  --he-shadow-hero: none;
+  --he-shadow-hero-xray: none;
+  --he-shadow-hero-estop: none;
+  --he-shadow-toast: 0 6px 22px rgba(0, 0, 0, 0.45);
+  --he-shadow-dialog: 0 10px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* is-finding: a level beside the kit's (is-ok, is-warn, is-alarm ...) for what the analysis found at a high risk */
+.is-finding { --he-level: var(--ui-color-finding); }
+.he-dot.is-finding { --he-dot-color: var(--he-level); }
+.he-hero--danger { --he-hero-bg: linear-gradient(var(--ui-color-finding), var(--ui-color-finding)); }
+
+.he-hero, .he-hero__icon, .he-badge, .he-pill--critical, .he-pill--critical .he-pill__value, .he-monogram { color: var(--he-color-on-state); }
+.he-badge--muted { color: var(--he-color-text-muted); }
+.he-hero { animation: none; }
+.he-section-title { letter-spacing: .01em; }
+.he-btn { font-weight: var(--he-font-weight-semibold); }
+/* a plain button is an outline; the coloured ones keep their fill (the kit's modifiers, the OK of a confirmation) */
+.he-btn:not(.he-btn--accent):not(.he-btn--success):not(.he-btn--danger):not(.he-btn--warning):not(.ui-confirm__ok) { background: transparent; }
+.he-btn:not(.he-btn--accent):not(.he-btn--success):not(.he-btn--danger):not(.he-btn--warning):not(.ui-confirm__ok):hover:not(:disabled) { background: var(--he-color-surface-alt); opacity: 1; }
+.he-table th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--he-color-text-muted); }
+.he-toasts { left: 50%; right: auto; transform: translateX(-50%); align-items: center; width: max-content; max-width: calc(100% - 32px); }

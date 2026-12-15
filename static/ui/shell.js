@@ -81,8 +81,8 @@
   /* ---------- results and findings ---------- */
   // result value -> kit level (dots, stripes), hero modifier, icon and words
   var RESULT = {
-    high:         { level: "is-alarm", hero: "he-hero--danger", icon: "fa-exclamation-triangle", label: "Risk", text: "High" },
-    critical:     { level: "is-alarm", hero: "he-hero--danger", icon: "fa-exclamation-triangle", label: "Risk", text: "Critical" },
+    high:         { level: "is-finding", hero: "he-hero--danger", icon: "fa-exclamation-triangle", label: "Risk", text: "High" },
+    critical:     { level: "is-finding", hero: "he-hero--danger", icon: "fa-exclamation-triangle", label: "Risk", text: "Critical" },
     medium:       { level: "is-warn", hero: "he-hero--warn", icon: "fa-exclamation-circle", label: "Risk", text: "Medium" },
     low:          { level: "is-warn", hero: "he-hero--warn", icon: "fa-exclamation-circle", label: "Risk", text: "Low" },
     clear:        { level: "is-ok", hero: "he-hero--ok", icon: "fa-check", label: "Risk", text: "Clear" },
@@ -93,20 +93,38 @@
     r = String(r || "").toLowerCase();
     return RESULT[r] || { level: "is-idle", hero: "he-hero--idle", icon: "fa-question", label: "Result", text: r || "—" };
   }
-  function sevLevel(s) { return s === "high" || s === "critical" ? "is-alarm" : s === "low" ? "is-info" : "is-warn"; }
+  // is-finding: what the analysis found at a high risk (theme.css), so red (is-alarm) stays for a confirmed threat and faults
+  function sevLevel(s) { return s === "high" || s === "critical" ? "is-finding" : s === "low" ? "is-info" : "is-warn"; }
   var TYPE = { rifle: "Rifle", handgun: "Handgun", ammunition: "Ammunition", grenade: "Grenade" };
   var CATEGORY = { weapon: "Weapon", ammunition: "Ammunition", explosive: "Explosive", foreign_object: "Other object" };
 
   /* ---------- toast with an action ---------- */
-  // Without an action this is the kit's toast (5 s). With one: the same markup plus a button, 8 s.
+  // Without an action this is the kit's toast (5 s). With one: the same markup plus a button, 8 s. The same words
+  // shown again replace the toast that has them (a closed button clicked twice says it once), here and in the kit's.
+  function sameToastOut(message) {
+    var host = document.querySelector(".he-toasts");
+    if (host) [].slice.call(host.children).forEach(function (t) { if (t.getAttribute("data-ui-msg") === String(message)) host.removeChild(t); });
+  }
+  if (window.HeUi && !window.HeUi.uiOnce) {
+    var kitToast = window.HeUi.toast;
+    window.HeUi.toast = function (message, kind) {
+      sameToastOut(message);
+      var el = kitToast(message, kind);
+      if (el) el.setAttribute("data-ui-msg", String(message));
+      return el;
+    };
+    window.HeUi.uiOnce = true;
+  }
   function toast(message, kind, action) {
     if (!action) return window.HeUi ? window.HeUi.toast(message, kind) : null;
     var host = document.querySelector(".he-toasts");
     if (!host) return null;
+    sameToastOut(message);
     var k = ["success", "warning", "error", "info"].indexOf(kind) >= 0 ? kind : "info";
     var el = document.createElement("div");
     el.className = "he-toast he-toast--" + k;
     el.setAttribute("role", "status");
+    el.setAttribute("data-ui-msg", String(message));
     var stripe = document.createElement("div");
     stripe.className = "he-toast__stripe";
     var body = document.createElement("div");

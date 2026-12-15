@@ -1,14 +1,17 @@
 /* Scan screen, the operator's review. Loaded after scan.js, added through window.ScanPage.review. The service keeps
    the review: GET / POST api/results/<id>/review.
    - Every finding card has Threat, False alarm, Note and Zoom (keys T and X on the selected finding). After a verdict
-     the next finding without one is selected and zoomed to; after the last one the whole scan is shown again. The
-     note on a finding is drawn on the scan under its box.
-   - Annotate (N) draws a box with a comment: A1, A2 … on the scan and in Notes. An annotation is a reason for
+     the next finding without one is selected (and zoomed to when the view is zoomed in); after the last one the whole
+     scan is shown again. The note on a finding is saved with Save note (Ctrl+Enter) or when the box is left, and is
+     drawn on the scan under its box.
+   - Annotate (M) draws a box with a comment: A1, A2 … on the scan and in Notes. An annotation is a reason for
      Suspect. Reviews kept by earlier versions may have notes pinned to a point (N1 …): shown, and removable.
    - Note for this scan (Notes): saved as it is typed (after a pause).
-   - The decision: Clear and Suspect in the middle of the bottom bar, each asks for confirmation. Every finding needs
-     its verdict first; Clear is closed while a finding is a threat; Suspect needs a threat or an annotation. A decided
-     scan is locked: its button shows a lock and tells what was decided and by whom; a supervisor may reopen it there.
+   - The decision: Clear and Suspect in the middle of the bottom bar; each asks once more in a dialog over the screen
+     (what the scan holds; a warning when an annotated scan is cleared). Every finding needs its verdict first; Clear
+     is closed while a finding is a threat; Suspect needs a threat or an annotation (blockedWhy): a closed button looks
+     closed and a click on it says why. A decided scan is locked: its button shows a lock and tells what was decided
+     and by whom; a click on it lets a supervisor reopen the scan (asked in the same dialog).
    - Next scan (top bar) opens the oldest scan without a decision (GET api/review/next). Over a scan that still needs
      its decision it asks first: Stay, or Leave for later (the scan then comes after the others, for this browser
      tab). A new scan from the scanner opens by itself only over a scan that needs nothing more (done, used by
@@ -20,10 +23,17 @@
 "use strict";
 const P = window.ScanPage, S = P.S, $ = P.$, esc = Ui.esc;
 const R = {rid: null, data: null, failed: false, me: null, next: null, sel: null, deciding: false, noteTimer: null, seq: 0,
-  bareSeq: -1, chain: Promise.resolve(), popFor: null};
+  bareSeq: -1, chain: Promise.resolve()};
 const VERDICT = {threat: "Threat", false_alarm: "False alarm"};
 const DECISION = {clear: {text: "Cleared", icon: "fa-check", level: "is-ok"}, inspect: {text: "Suspect", icon: "fa-flag", level: "is-alarm"}};
 const BOXES = ["annotation", "threat"];      // boxes drawn by the operator ("threat": the name earlier versions used)
+const svg = d => '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + "</svg>";
+const IC = {check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), flag: svg('<path d="M6 21V4h11l-2 4 2 4H6"/>'),   // as in _icons.html
+  x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), note: svg('<path d="M4 5h16v11H9l-5 4z"/>'),
+  loupe: svg('<circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2"/><path d="M14.5 14.5L21 21"/>'),
+  trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  lock: svg('<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  unlock: svg('<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>')};
 
 function me() {
   fetch("api/me", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => { R.me = j; P.render(); }).catch(() => {});
@@ -156,23 +166,30 @@ async function setVerdict(id, value) {
   if (left.length) {   // on to the next finding without a verdict: after this one, else from the top
     const ids = S.findings.map(f => f.id), i = ids.indexOf(id);
     const nxt = left.find(f => ids.indexOf(f.id) > i) || left[0];
-    P.select(nxt.id, true, true);
+    P.select(nxt.id, true, !!S.view);              // the view moves only when it is zoomed in: else it stays still
   } else {             // every finding has its verdict: the whole scan, and the decision buttons say they are open
     P.select(null, false, false); P.zoomOut();
     const g = document.querySelector(".ui-decide"); g.classList.remove("is-pulse"); void g.offsetWidth; g.classList.add("is-pulse");
   }
 }
+const noteChanged = (id, text) => String(text).trim() !== note(id).trim();
+function saveFindingNote(id, text, said) {
+  if (!R.data || locked() || !noteChanged(id, text)) return;
+  change({op: "finding_note", finding: id, text}, said ? (String(text).trim() ? "Note saved" : "Note removed") : "");
+}
 function card(f) {
-  const zoom = '<button class="ui-vbtn ui-vbtn--zoom" type="button" data-zoom title="Zoom to this finding"><i class="fas fa-search-plus"></i>Zoom</button>';
+  const zoom = '<button class="ui-vbtn ui-vbtn--zoom" type="button" data-zoom title="Zoom to this finding">' + IC.loupe + "Zoom</button>";
   if (!R.data) return '<div class="ui-verdict ui-verdict--only">' + zoom + "</div>";
   const rec = R.data.findings[String(f.id)] || {}, v = rec.verdict || null, lock = locked() ? " disabled" : "", text = rec.note || "";
   const vb = (key, cls, icon, label, k) => '<button class="ui-vbtn ui-vbtn--' + cls + (v === key ? " is-on" : "") + '" type="button" data-v="' + key +
-    '" aria-pressed="' + (v === key) + '" title="' + label + " (" + k + ')"' + lock + '><i class="fas ' + icon + '"></i>' + label + "</button>";
-  return '<div class="ui-verdict">' + vb("threat", "threat", "fa-check", "Threat", "T") + vb("false_alarm", "false", "fa-times", "False alarm", "X") +
+    '" aria-pressed="' + (v === key) + '" title="' + label + " (" + k + ')"' + lock + ">" + icon + label + "</button>";
+  return '<div class="ui-verdict">' + vb("threat", "threat", IC.check, "Threat", "T") + vb("false_alarm", "false", IC.x, "False alarm", "X") +
     '<button class="ui-vbtn ui-vbtn--note' + (text ? " is-on" : "") + '" type="button" data-note title="A note on this finding, shown on the scan under its box"' +
-    (locked() && !text ? " disabled" : "") + '><i class="far fa-comment-alt"></i>Note</button>' + zoom + "</div>" +
+    (locked() && !text ? " disabled" : "") + ">" + IC.note + "Note</button>" + zoom + "</div>" +
     (v ? '<div class="ui-find__by"><span class="ui-vtag ui-vtag--' + v + '">' + VERDICT[v] + "</span>" + esc(byline(rec.by, rec.at)) + "</div>" : "") +
-    '<div class="ui-find__note"' + (text ? "" : " hidden") + '><textarea class="he-input" rows="2" maxlength="2000" placeholder="Note on this finding"' + lock + ">" + esc(text) + "</textarea></div>";
+    '<div class="ui-find__note"' + (text ? "" : " hidden") + '><textarea class="he-input" rows="2" maxlength="2000" placeholder="Note on this finding"' + lock + ">" + esc(text) + "</textarea>" +
+    (locked() ? "" : '<div class="ui-find__notebtns"><span class="he-muted" data-note-state></span>' +
+      '<button class="he-btn he-btn--accent ui-btn-sm" type="button" data-note-save disabled title="Save the note (Ctrl+Enter)">Save note</button></div>') + "</div>";
 }
 function cards(el) {
   el.querySelectorAll(".ui-find").forEach(c => {
@@ -181,8 +198,30 @@ function cards(el) {
     c.querySelectorAll("[data-v]").forEach(b => { b.onclick = e => { e.stopPropagation(); if (e.detail > 1) return; P.select(id, false, false); setVerdict(id, b.dataset.v); }; });
     const zb = c.querySelector("[data-zoom]"); if (zb) zb.onclick = e => { e.stopPropagation(); P.select(id, false, true); };
     const nb = c.querySelector("[data-note]"), box = c.querySelector(".ui-find__note"), ta = box && box.querySelector("textarea");
-    if (nb) nb.onclick = e => { e.stopPropagation(); box.hidden = !box.hidden; if (!box.hidden && ta) ta.focus(); };
-    if (ta) ta.onchange = () => change({op: "finding_note", finding: id, text: ta.value});
+    if (nb) nb.onclick = e => {     // on another finding's card it first selects that finding, with its note open
+      e.stopPropagation();
+      const was = c.classList.contains("is-selected");
+      if (!was) P.select(id, false, false);
+      box.hidden = was ? !box.hidden : false;
+      if (!box.hidden && ta && !ta.disabled) ta.focus();
+    };
+    if (ta) {
+      const sv = c.querySelector("[data-note-save]"), state = c.querySelector("[data-note-state]");
+      let byButton = false;          // the button is being pressed: the box loses the focus first, and its change waits
+      const sync = () => {
+        const dirty = noteChanged(id, ta.value);
+        if (sv) sv.disabled = !dirty;
+        if (state) state.textContent = dirty ? "Not saved yet" : note(id) ? "Saved · shown on the scan" : "";
+      };
+      ta.oninput = sync;
+      ta.onchange = () => { if (byButton) { byButton = false; return; } saveFindingNote(id, ta.value); };
+      ta.onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && sv && !sv.disabled) { e.preventDefault(); saveFindingNote(id, ta.value, true); } };
+      if (sv) {
+        sv.onpointerdown = () => { byButton = true; };
+        sv.onclick = e => { e.stopPropagation(); byButton = false; saveFindingNote(id, ta.value, true); };
+      }
+      sync();
+    }
   });
 }
 
@@ -201,7 +240,7 @@ function draw(c, lw) {
     const sel = R.sel === m.id, [x, y] = m.point, r = 11 * lw;
     c.fillStyle = sel ? col.white : col.accent; c.strokeStyle = col.bg; c.lineWidth = 2 * lw;
     c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = sel ? col.accent : col.white; c.font = "700 " + (11 * lw) + "px " + font; c.textAlign = "center";
+    c.fillStyle = sel ? col.accent : col.on; c.font = "700 " + (11 * lw) + "px " + font; c.textAlign = "center";
     c.fillText(markTag(m), x, y + 4 * lw); c.textAlign = "left";
     if (m.text) {
       c.font = "600 " + (12 * lw) + "px " + font;
@@ -251,8 +290,8 @@ function paintMarks() {
     '<span class="ui-mark__tag">' + markTag(m) + "</span>" +
     '<div class="ui-mark__body">' + (m.text ? '<div class="ui-mark__text">' + esc(m.text) + "</div>" : '<div class="ui-mark__text he-muted">No comment</div>') +
     '<div class="he-muted ui-mark__by">' + esc(byline(m.by, m.at)) + "</div></div>" +
-    '<button class="ui-iconbtn" type="button" data-show title="Show on the scan" aria-label="Show ' + markName(m) + '"><i class="fas fa-search-plus"></i></button>' +
-    (locked() ? "" : '<button class="ui-iconbtn" type="button" data-del title="Remove" aria-label="Remove ' + markName(m) + '"><i class="fas fa-trash-alt"></i></button>') +
+    '<button class="ui-iconbtn" type="button" data-show title="Show on the scan" aria-label="Show ' + markName(m) + '">' + IC.loupe + "</button>" +
+    (locked() ? "" : '<button class="ui-iconbtn" type="button" data-del title="Remove" aria-label="Remove ' + markName(m) + '">' + IC.trash + "</button>") +
     "</div>").join("") || '<p class="he-muted ui-hint">No annotations yet.</p>';
   const el = $("#marks");
   if (el._html === html) return;     // built again only when it changed: a click on a row must not lose its row
@@ -318,31 +357,39 @@ function paintSummary() {
   if (dec) {
     const D = DECISION[dec.value] || {text: dec.value, icon: "fa-flag", level: "is-idle"}, who = byline(dec.by, dec.at);
     st.className = "ui-review__state " + D.level;
-    st.innerHTML = '<i class="fas fa-lock" aria-hidden="true"></i><span>Decision: <b>' + esc(D.text) + "</b>" + (who ? " · " + esc(who) : "") + "</span>";
+    st.innerHTML = IC.lock + "<span>Decision: <b>" + esc(D.text) + "</b>" + (who ? " · " + esc(who) : "") + "</span>";
   }
 }
 
 // ---------- the decision: Clear and Suspect in the bottom bar ----------
+// why Clear or Suspect cannot be taken now, "" when it can: the button then looks closed and a click on it says why
+function blockedWhy(value) {
+  const d = mine() ? R.data : null, c = counts();
+  if (!d) return S.running ? "The analysis is not finished yet" : !S.file ? "No scan open"
+    : R.failed ? "The review of this scan could not be loaded" : "Nothing to decide on this scan";
+  if (R.deciding) return "The decision is on its way";
+  if (c.k < c.n) return "Give every finding a verdict first: " + c.k + " of " + c.n + " reviewed";
+  if (value === "clear" && c.threats) return "Clear is not possible: " + (c.threats > 1 ? c.threats + " findings are" : "a finding is") +
+    " marked as a threat. Mark the scan as Suspect, or change the verdict";
+  if (value === "inspect" && !c.threats && !c.ann) return "Suspect needs a finding marked as a threat or an annotation: " +
+    "mark a finding as Threat, or annotate an area of the scan (M)";
+  return "";
+}
 function paintDecide() {
-  const d = mine() ? R.data : null, dec = d && d.decision, c = counts(), clear = $("#d_clear"), sus = $("#d_inspect");
-  const open = !!d && !dec && !R.deciding;
-  const wait = !d ? (S.running ? "The analysis is not finished yet" : !S.file ? "No scan open" : R.failed ? "The review of this scan could not be loaded" : "Nothing to decide on this scan")
-    : c.k < c.n ? "Give every finding a verdict first: " + c.k + " of " + c.n + " reviewed" : "";
+  const d = mine() ? R.data : null, dec = d && d.decision;
   const D = dec ? DECISION[dec.value] || {text: dec.value} : null, who = dec ? byline(dec.by, dec.at) : "";
-  const lockText = D ? D.text + (who ? " · " + who : "") + ". Locked" + (supervisor() ? ": click to reopen" : ": only a supervisor can reopen it") : "";
-  clear.disabled = dec ? dec.value !== "clear" : !(open && !wait && !c.threats);
-  sus.disabled = dec ? dec.value !== "inspect" : !(open && !wait && (c.threats || c.ann));
-  clear.title = dec ? (dec.value === "clear" ? lockText : "Decided: " + D.text) : wait ? "Clear. " + wait
-    : c.threats ? "Clear is closed: a finding is marked as a threat" : "Clear: nothing in this scan needs inspection";
-  sus.title = dec ? (dec.value === "inspect" ? lockText : "Decided: " + D.text) : wait ? "Suspect. " + wait
-    : !c.threats && !c.ann ? "Suspect needs a finding marked as a threat or an annotation" : "Suspect: the scan goes to inspection";
-  clear.setAttribute("aria-label", clear.title); sus.setAttribute("aria-label", sus.title);
-  [[clear, "clear"], [sus, "inspect"]].forEach(([b, v]) => {
-    b.classList.toggle("is-decided", !!dec && dec.value === v);
-    b.classList.toggle("is-suggested", open && !wait && !b.disabled);
+  [[$("#d_clear"), "clear", "Clear: nothing in this scan needs inspection"],
+   [$("#d_inspect"), "inspect", "Suspect: the scan goes to inspection"]].forEach(([b, v, what]) => {
+    const chosen = !!dec && dec.value === v, why = dec ? "" : blockedWhy(v);
+    b.disabled = !!dec && !chosen;                  // the other answer of a decided scan
+    b.classList.toggle("is-decided", chosen);
+    b.classList.toggle("is-blocked", !!why);        // looks closed; a click says why (askDecision)
+    if (why) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+    b.classList.toggle("is-suggested", !dec && !why);
+    b.title = chosen ? D.text + (who ? " · " + who : "") + ". Locked" + (supervisor() ? ": click to reopen" : ": only a supervisor can reopen it")
+      : dec ? "Decided: " + D.text : why ? what.split(":")[0] + ". " + why : what;
+    b.setAttribute("aria-label", b.title);
   });
-  // the decided scan's popover follows a reopen, a decision made on another screen
-  if (!$("#decpop").hidden && R.popFor && !(dec ? dec.value === R.popFor : open)) closeDecide();
 }
 function summaryText() {
   const c = counts(), parts = [];
@@ -352,31 +399,76 @@ function summaryText() {
   parts.push(c.ann ? plural(c.ann, "annotation") + "." : "No annotations.");
   return parts.join(" ");
 }
-function openDecide(value) {
-  const d = mine() ? R.data : null; if (!d) return;
-  const dec = d.decision, pop = $("#decpop"), ok = $("#dp_ok");
-  R.popFor = value;
-  if (dec) {      // what was decided and by whom; a supervisor may reopen it here
-    const D = DECISION[dec.value] || {text: dec.value};
-    $("#dp_title").innerHTML = '<i class="fas fa-lock" aria-hidden="true"></i> ' + esc(D.text);
-    $("#dp_text").textContent = "Decided" + (dec.by ? " by " + dec.by : "") + (when(dec.at) ? ", " + when(dec.at) : "") + ". " +
-      (supervisor() ? "Reopen the scan to change its review or decision." : "Only a supervisor can reopen it.");
-    ok.hidden = true; $("#d_reopen").hidden = !supervisor(); $("#dp_cancel").textContent = "Close";
-  } else {
-    $("#dp_title").textContent = value === "clear" ? "Clear this scan?" : "Mark this scan as suspect?";
-    $("#dp_text").textContent = summaryText() + " The scan is locked after the decision" + (supervisor() ? "; a supervisor can reopen it." : "; only a supervisor can reopen it.");
-    ok.hidden = false; ok.className = "he-btn ui-btn-sm " + (value === "clear" ? "ui-btn-ok" : "ui-btn-alarm");
-    ok.innerHTML = value === "clear" ? '<i class="fas fa-check he-btn__icon"></i>Clear' : '<i class="far fa-flag he-btn__icon"></i>Suspect';
-    $("#d_reopen").hidden = true; $("#dp_cancel").textContent = "Cancel";
-  }
-  pop.hidden = false;
-  P.placeBeside(pop, value === "clear" ? $("#d_clear") : $("#d_inspect"), "above");
-  (dec ? ($("#d_reopen").hidden ? $("#dp_cancel") : $("#d_reopen")) : ok).focus();
+function scanName() {
+  const n = ($("#vname").textContent || "").trim();
+  return n && n !== "—" ? "scan " + n : "this scan";
 }
-function closeDecide() { $("#decpop").hidden = true; R.popFor = null; }
+
+// ---------- the dialog of Clear, Suspect and Reopen: answers true (the button of the action) or false ----------
+const CF = {open: false, done: null, back: null};
+function confirmBox(o) {
+  $("#confirm").className = "ui-confirm ui-confirm--" + o.kind;
+  $("#cf_icon").innerHTML = o.icon;
+  $("#cf_title").textContent = o.title; $("#cf_text").textContent = o.text;
+  $("#cf_facts").hidden = !o.facts; $("#cf_facts").textContent = o.facts || "";
+  $("#cf_warn").hidden = !o.warn; $("#cf_warn").textContent = o.warn || "";
+  $("#cf_note").textContent = o.note || "";
+  $("#cf_ok").innerHTML = o.icon + "<span>" + esc(o.ok) + "</span>";
+  CF.back = document.activeElement; CF.open = true; $("#confirm").hidden = false; $("#cf_ok").focus();
+  return new Promise(res => {
+    CF.done = yes => {
+      CF.open = false; CF.done = null; $("#confirm").hidden = true;
+      if (CF.back && CF.back.focus) CF.back.focus();
+      res(yes);
+    };
+  });
+}
+$("#cf_ok").onclick = () => { if (CF.done) CF.done(true); };
+$("#cf_cancel").onclick = () => { if (CF.done) CF.done(false); };
+$("#confirm").addEventListener("pointerdown", e => { if (e.target === e.currentTarget && CF.done) CF.done(false); });
+// while the dialog is open the keys are its own: Esc cancels, Enter takes the focused button, Tab goes to the other one
+window.addEventListener("keydown", e => {
+  if (!CF.open) return;
+  e.stopPropagation();
+  if (e.key === "Escape") { e.preventDefault(); CF.done(false); }
+  else if (e.key === "Enter") { e.preventDefault(); if (!e.repeat) CF.done(document.activeElement !== $("#cf_cancel")); }
+  else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === $("#cf_ok") ? $("#cf_cancel") : $("#cf_ok")).focus(); }
+}, true);
+function confirmDecision(value) {
+  const c = counts(), clear = value === "clear", name = scanName();
+  return confirmBox({kind: value, icon: clear ? IC.check : IC.flag,
+    title: clear ? "Clear " + name + "?" : "Mark " + name + " as Suspect?",
+    text: clear ? "Nothing in this scan needs inspection." : "The scan goes to inspection.",
+    facts: summaryText(),
+    warn: clear && c.ann ? "You annotated " + plural(c.ann, "area") + " of this scan. Clear means the scan is not inspected." : "",
+    note: "The review is locked after this." + (supervisor() ? " You can reopen the scan to change it." : " Only a supervisor can reopen the scan."),
+    ok: clear ? "Clear" : "Suspect"});
+}
+async function askDecision(value) {
+  const d = mine() ? R.data : null;
+  if (CF.open) return;
+  if (d && d.decision) { if (d.decision.value === value) askReopen(); return; }
+  const why = blockedWhy(value);
+  if (why) { Ui.toast(why, "warning"); return; }
+  const rid = R.rid;
+  if (!(await confirmDecision(value)) || rid !== R.rid || !mine() || locked()) return;
+  decide(value);
+}
+async function askReopen() {
+  const dec = R.data && R.data.decision;
+  if (!dec || CF.open) return;
+  if (!supervisor()) { Ui.toast("This scan is locked by its decision: only a supervisor can reopen it", "warning"); return; }
+  const rid = R.rid, D = DECISION[dec.value] || {text: dec.value}, who = byline(dec.by, dec.at);
+  const yes = await confirmBox({kind: "reopen", icon: IC.unlock, title: "Reopen " + scanName() + "?",
+    text: "The decision is taken back, so the review can be changed.",
+    facts: "Decision now: " + D.text + (who ? " · " + who : ""),
+    note: "The scan then waits for a decision again.", ok: "Reopen"});
+  if (!yes || rid !== R.rid || !locked()) return;
+  if (await change({op: "reopen"}, "Scan reopened") && rid === R.rid) nextCount();
+}
 async function decide(value) {
   if (R.deciding || !value) return;   // a second click while the first decision is on its way
-  R.deciding = true; closeDecide();
+  R.deciding = true;
   saveNote();                         // a note still being typed goes first (the changes are sent in order)
   const rid = R.rid;
   let j = null;
@@ -387,24 +479,15 @@ async function decide(value) {
   if (rid === R.rid && !P.scannerNext()) nextCount();   // a scan from the scanner that waited for this decision opens (scan.js)
 }
 [["#d_clear", "clear"], ["#d_inspect", "inspect"]].forEach(([sel, v]) => {
-  $(sel).onclick = e => { e.stopPropagation(); if (!$("#decpop").hidden && R.popFor === v) closeDecide(); else openDecide(v); };
+  $(sel).onclick = e => { e.stopPropagation(); askDecision(v); };
 });
-$("#dp_ok").onclick = () => decide(R.popFor);
-$("#dp_cancel").onclick = closeDecide;
-$("#d_reopen").onclick = async () => {
-  closeDecide();
-  const rid = R.rid;
-  if (await change({op: "reopen"}, "Scan reopened") && rid === R.rid) nextCount();
-};
 document.addEventListener("click", e => {
-  if (!$("#decpop").hidden && !e.target.closest("#decpop, .ui-dbtn")) closeDecide();
   if (!$("#laterpop").hidden && !e.target.closest("#laterpop, #d_next")) closeLater();
 });
-// Esc closes these two before the screen does anything else with it
+// Esc closes the popover of Next scan before the screen does anything else with it
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (!$("#decpop").hidden) { closeDecide(); e.stopPropagation(); }
-  else if (!$("#laterpop").hidden) { closeLater(); e.stopPropagation(); }
+  if (!$("#laterpop").hidden) { closeLater(); e.stopPropagation(); }
 }, true);
 
 /* The scans that wait for a decision are counted on Next scan in the top bar. An empty screen (no scan open, or the
@@ -451,7 +534,7 @@ P.review({
     const ta = $("#scannote");   // a note typed a moment ago is saved for the scan it was typed on, and does not follow to the next
     if (document.activeElement === ta) ta.blur(); else saveNote();
     ta.value = "";
-    closeDecide(); closeLater();
+    if (CF.done) CF.done(false); closeLater();
     R.seq++; R.rid = null; R.data = null; R.failed = false; R.sel = null;
     paintMarks(); paintNote(); paintSummary(); paintDecide(); paintWaiting();
     nextCount();                 // the count on Next scan leaves out the scan now open
@@ -462,6 +545,7 @@ P.review({
   done() { return !S.result || S.missing || (R.rid === S.rid && !R.failed && (!R.data || locked())); },
   decided() { return R.rid === S.rid && locked(); },   // the open scan has its decision (false while its review is read)
   waiting() { paintWaiting(); recount(); },
+  asking() { return CF.open; },        // the dialog of a decision or a reopen is open: the screen is not free
   canScale() { return mine(); },
   setScale(value) { return change({op: "scale", value}); },
   verdict, note, draw, card, cards, place, hit, pick, key, rendered, cannotAnnotate

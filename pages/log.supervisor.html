@@ -5,13 +5,14 @@
 <script>try{sessionStorage.removeItem("demo-boot")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Review log · Cargo screening · Demo</title>
-<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=1858a95a336f">
+<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=4fa2abbc7be9">
 <script>try{var t=localStorage.getItem("he-theme"),c=document.documentElement.classList;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);
 if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(localStorage.getItem("ui-scans")==="open")c.add("ui-scans-open");}catch(e){}</script>
-<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=1858a95a336f">
-<link rel="stylesheet" href="static/he/tokens.css?v=1858a95a336f">
-<link rel="stylesheet" href="static/he/components.css?v=1858a95a336f">
-<link rel="stylesheet" href="static/ui/ui.css?v=1858a95a336f">
+<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=4fa2abbc7be9">
+<link rel="stylesheet" href="static/he/tokens.css?v=4fa2abbc7be9">
+<link rel="stylesheet" href="static/he/components.css?v=4fa2abbc7be9">
+<link rel="stylesheet" href="static/ui/theme.css?v=4fa2abbc7be9">
+<link rel="stylesheet" href="static/ui/ui.css?v=4fa2abbc7be9">
 </head>
 <body class="he-app ui-app ui-screen-log">
 <header class="ui-top">
@@ -25,7 +26,7 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
     
     <div class="ui-menu">
       <button class="ui-avatar" id="ui-avatar" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="ui-menu" title="__DEMO_USER__">
-        <span class="ui-avatar__circle">__DEMO_INITIAL__</span><i class="fas fa-chevron-down ui-avatar__caret" aria-hidden="true"></i><span class="he-visually-hidden">Menu</span>
+        <span class="ui-avatar__circle">__DEMO_INITIAL__</span><svg class="ui-ic ui-avatar__caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg><span class="he-visually-hidden">Menu</span>
       </button>
       <div class="he-card ui-menu__pop" id="ui-menu" hidden>
         <div class="ui-menu__who">
@@ -33,16 +34,16 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
           <div class="ui-menu__whotext"><b id="ui-user">__DEMO_USER__</b><span class="he-muted">Supervisor</span></div>
         </div>
         <nav class="ui-menu__nav" aria-label="Main">
-          <a class="ui-menu__item" href="scan"><i class="fas fa-eye" aria-hidden="true"></i><span>Scan</span></a>
-          <a class="ui-menu__item" href="scans"><i class="fas fa-th-list" aria-hidden="true"></i><span>Scans</span></a>
-          <a class="ui-menu__item is-active" href="log" aria-current="page"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Log</span></a>
-          <a class="ui-menu__item" href="operators"><i class="fas fa-users" aria-hidden="true"></i><span>Operators</span></a>
-          <a class="ui-menu__item" href="license"><i class="fas fa-key" aria-hidden="true"></i><span>License</span></a>
+          <a class="ui-menu__item" href="scan"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span>Scan</span></a>
+          <a class="ui-menu__item" href="scans"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Scans</span></a>
+          <a class="ui-menu__item is-active" href="log" aria-current="page"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16" rx="1.5"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg><span>Log</span></a>
+          <a class="ui-menu__item" href="operators"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.5" r="3"/><path d="M3 19c.8-3.2 3-5 6-5s5.2 1.8 6 5M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14.3c1.8.7 3 2.3 3.5 4.7"/></svg><span>Operators</span></a>
+          <a class="ui-menu__item" href="license"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l3 3M13.5 9.5l2 2"/></svg><span>License</span></a>
         </nav>
         <div class="ui-menu__theme"><span>Theme</span>
-          <div class="ui-seg" role="group" aria-label="Theme"><button type="button" data-ui-theme="dark" aria-pressed="true"><i class="fas fa-moon" aria-hidden="true"></i>Dark</button><button type="button" data-ui-theme="light" aria-pressed="false"><i class="fas fa-sun" aria-hidden="true"></i>Light</button></div>
+          <div class="ui-seg" role="group" aria-label="Theme"><button type="button" data-ui-theme="dark" aria-pressed="true"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>Dark</button><button type="button" data-ui-theme="light" aria-pressed="false"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg>Light</button></div>
         </div>
-        <form class="ui-logout" method="post" action="logout"><button type="submit"><i class="fas fa-sign-out-alt" aria-hidden="true"></i>Log out</button></form>
+        <form class="ui-logout" method="post" action="logout"><button type="submit"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4.5H6a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 6 19.5h4M15 8l4 4-4 4M19 12H9.5"/></svg>Log out</button></form>
         <div class="ui-menu__site"><span class="ui-menu__wordmark">QUANTUM DETECTION</span><span>quantum-detection.com</span></div>
       </div>
     </div>
@@ -86,8 +87,8 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
   <div class="he-banner" role="alert" hidden><i class="fas fa-exclamation-triangle he-banner__icon"></i><span class="he-banner__text"></span></div>
   <div class="he-toasts" aria-live="polite"></div>
 </main>
-<script src="static/he/he-ui.js?v=1858a95a336f"></script>
-<script src="static/ui/shell.js?v=1858a95a336f"></script>
-<script src="static/ui/log.js?v=1858a95a336f"></script>
+<script src="static/he/he-ui.js?v=4fa2abbc7be9"></script>
+<script src="static/ui/shell.js?v=4fa2abbc7be9"></script>
+<script src="static/ui/log.js?v=4fa2abbc7be9"></script>
 </body>
 </html>

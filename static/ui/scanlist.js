@@ -1,7 +1,7 @@
 /* Scan screen, the recent scans at its left side:
    - a rail with one mark per scan, newest first: its risk (H, M, L, C, – no container, ! failed), bright while it
      waits for a decision and dim once decided; the open scan is outlined;
-   - the Scans drawer over the image (button or "["): All, To review, High risk; each row has the thumbnail, the scan
+   - the Scans drawer over the image (button or Q): All, To review, High risk; each row has the thumbnail, the scan
      number (or the file), the time, the risk, the findings and the review;
    - "‹ 2 / 10 ›" in the top bar steps through the same list: newer, older.
    A click opens the scan (scan#<result id>). The list (GET api/results, the newest 60) is read when the screen opens,

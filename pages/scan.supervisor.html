@@ -5,13 +5,14 @@
 <script>try{sessionStorage.removeItem("demo-boot")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scan · Cargo screening · Demo</title>
-<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=1858a95a336f">
+<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=4fa2abbc7be9">
 <script>try{var t=localStorage.getItem("he-theme"),c=document.documentElement.classList;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);
 if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(localStorage.getItem("ui-scans")==="open")c.add("ui-scans-open");}catch(e){}</script>
-<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=1858a95a336f">
-<link rel="stylesheet" href="static/he/tokens.css?v=1858a95a336f">
-<link rel="stylesheet" href="static/he/components.css?v=1858a95a336f">
-<link rel="stylesheet" href="static/ui/ui.css?v=1858a95a336f">
+<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=4fa2abbc7be9">
+<link rel="stylesheet" href="static/he/tokens.css?v=4fa2abbc7be9">
+<link rel="stylesheet" href="static/he/components.css?v=4fa2abbc7be9">
+<link rel="stylesheet" href="static/ui/theme.css?v=4fa2abbc7be9">
+<link rel="stylesheet" href="static/ui/ui.css?v=4fa2abbc7be9">
 </head>
 <body class="he-app ui-app ui-screen-scan">
 <header class="ui-top">
@@ -22,28 +23,28 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
   <span class="ui-top__engine" id="ui-engine" title="Analysis engine"><span class="he-dot is-idle"></span><span class="he-pill__name">AI engine</span><span class="he-pill__value">checking…</span></span>
   
   <span class="ui-top__sep"></span>
-  <button class="ui-topbtn" id="d_next" type="button">Next scan<span class="ui-count-badge" id="d_left" hidden></span><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+  <button class="ui-topbtn" id="d_next" type="button">Next scan<span class="ui-count-badge" id="d_left" hidden></span><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <button class="ui-topbtn ui-topbtn--then" id="d_then" type="button" hidden></button>
-  <button class="ui-topbtn" id="pick" type="button" title="Open a scan file from this computer and analyse it (or drop it on the page): 16-bit TIFF, PNG, JPEG"><i class="fas fa-folder-open" aria-hidden="true"></i>Open scan…</button>
+  <button class="ui-topbtn" id="pick" type="button" title="Open a scan file from this computer and analyse it (or drop it on the page): 16-bit TIFF, PNG, JPEG"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open scan…</button>
   <input type="file" id="file" accept=".tif,.tiff,.png,.jpg,.jpeg,image/*" hidden>
   <div class="he-card ui-pop ui-laterpop" id="laterpop" hidden role="dialog" aria-labelledby="lp_title">
     <div class="ui-pop__title" id="lp_title">This scan has no decision yet</div>
     <p class="he-muted" id="lp_text">It stays in the list of scans to review. Next scan opens the others first.</p>
-    <div class="ui-pop__btns"><button class="he-btn ui-btn-sm" id="lp_stay" type="button">Stay</button><button class="he-btn he-btn--accent ui-btn-sm" id="lp_later" type="button"><i class="fas fa-clock he-btn__icon"></i>Leave for later</button></div>
+    <div class="ui-pop__btns"><button class="he-btn ui-btn-sm" id="lp_stay" type="button">Stay</button><button class="he-btn he-btn--accent ui-btn-sm" id="lp_later" type="button"><svg class="ui-ic he-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Leave for later</button></div>
   </div>
 
   <div class="ui-top__right">
     
   <div class="ui-pager" id="pager" hidden>
-    <button class="ui-topicon" id="pg_prev" type="button" title="Newer scan" aria-label="Newer scan"><i class="fas fa-chevron-left"></i></button>
+    <button class="ui-topicon" id="pg_prev" type="button" title="Newer scan" aria-label="Newer scan"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
     <span class="ui-pager__pos" id="pg_pos"></span>
-    <button class="ui-topicon" id="pg_next" type="button" title="Older scan" aria-label="Older scan"><i class="fas fa-chevron-right"></i></button>
+    <button class="ui-topicon" id="pg_next" type="button" title="Older scan" aria-label="Older scan"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
   <div class="ui-seg" role="group" aria-label="Layout">
     <button type="button" id="m_review" aria-pressed="true" title="Show the panel ( ] )">Review</button><button type="button" id="m_focus" aria-pressed="false" title="Fold both side bars ( \ )">Focus</button>
   </div>
   <div class="ui-opts">
-    <button class="ui-topicon" id="optbtn" type="button" aria-expanded="false" aria-controls="optpop" title="Options"><i class="fas fa-sliders-h"></i><span class="he-visually-hidden">Options</span></button>
+    <button class="ui-topicon" id="optbtn" type="button" aria-expanded="false" aria-controls="optpop" title="Options"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg><span class="he-visually-hidden">Options</span></button>
     <div class="he-card ui-pop" id="optpop" hidden>
       <label class="he-check"><input type="checkbox" id="o_segment" checked><span>Find the container first<small>analysis runs inside the container only</small></span></label>
       <div class="ui-pop__sect" id="o_service">
@@ -54,27 +55,60 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
       
     </div>
   </div>
-  <button class="ui-topicon" id="z_fs" type="button" title="Full screen (F)" aria-label="Full screen"><i class="fas fa-expand"></i></button>
+  <button class="ui-topicon" id="z_fs" type="button" title="Full screen (F)" aria-label="Full screen"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
   <div class="ui-opts">
-    <button class="ui-topicon" id="keysbtn" type="button" aria-expanded="false" aria-controls="keyspop" title="Keyboard shortcuts"><i class="fas fa-keyboard"></i><span class="he-visually-hidden">Keyboard shortcuts</span></button>
-    <div class="he-card ui-pop ui-keys" id="keyspop" hidden>
-      <div class="ui-pop__head">Keyboard shortcuts</div>
-      <dl>
-        <dt>V</dt><dd>Select</dd><dt>Z</dt><dd>Loupe</dd><dt>L</dt><dd>Measure</dd><dt>N</dt><dd>Annotate</dd>
-        <dt>+ −</dt><dd>Zoom in, out (or the mouse wheel)</dd><dt>0</dt><dd>Fit the whole scan</dd>
-        <dt>← →</dt><dd>Previous, next finding</dd><dt>T</dt><dd>Threat</dd><dt>X</dt><dd>False alarm</dd>
-        <dt>B</dt><dd>Brightness and contrast</dd><dt>A</dt><dd>Contrast of what is on screen</dd>
-        <dt>I</dt><dd>Invert</dd><dt>E</dt><dd>Equalize</dd><dt>S</dt><dd>Sharpen</dd><dt>C</dt><dd>Colour map</dd>
-        <dt>D</dt><dd>Density</dd><dt>K</dt><dd>Compare</dd><dt>R</dt><dd>Reset the image tools</dd>
-        <dt>H</dt><dd>Hold to hide the overlays</dd><dt>[</dt><dd>Scans</dd><dt>]</dt><dd>Panel</dd><dt>\</dt><dd>Focus</dd>
-        <dt>F</dt><dd>Full screen</dd><dt>Esc</dt><dd>Cancel, close, whole scan</dd>
-      </dl>
+    <button class="ui-topicon" id="keysbtn" type="button" aria-expanded="false" aria-controls="keyspop" title="Keyboard shortcuts ( ? )"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg><span class="he-visually-hidden">Keyboard shortcuts</span></button>
+    <div class="he-card ui-pop ui-keyspop" id="keyspop" hidden>
+      <div class="ui-keyspop__col">
+        <div class="ui-pop__head">Pointer</div>
+        <dl class="ui-keylist">
+          <dt><kbd class="ui-kbd">V</kbd></dt><dd>Select and move; double click zooms</dd>
+          <dt><kbd class="ui-kbd">L</kbd></dt><dd>Measure</dd>
+          <dt><kbd class="ui-kbd">M</kbd></dt><dd>Annotate: box an area, write what it is</dd>
+          <dt><kbd class="ui-kbd">G</kbd></dt><dd>Loupe</dd>
+        </dl>
+        <div class="ui-pop__head">View</div>
+        <dl class="ui-keylist">
+          <dt><kbd class="ui-kbd">+</kbd> <kbd class="ui-kbd">−</kbd></dt><dd>Zoom in, zoom out (also the mouse wheel)</dd>
+          <dt><kbd class="ui-kbd">0</kbd></dt><dd>Whole scan</dd>
+          <dt><kbd class="ui-kbd">←</kbd> <kbd class="ui-kbd">→</kbd></dt><dd>Previous, next finding</dd>
+          <dt><kbd class="ui-kbd">F</kbd></dt><dd>Full screen</dd>
+          <dt><kbd class="ui-kbd">H</kbd></dt><dd>Hold: hide the overlays</dd>
+        </dl>
+        <div class="ui-pop__head">Review</div>
+        <dl class="ui-keylist">
+          <dt><kbd class="ui-kbd">T</kbd></dt><dd>Threat</dd>
+          <dt><kbd class="ui-kbd">X</kbd></dt><dd>False alarm</dd>
+        </dl>
+      </div>
+      <div class="ui-keyspop__col">
+        <div class="ui-pop__head">Image</div>
+        <dl class="ui-keylist">
+          <dt><kbd class="ui-kbd">B</kbd></dt><dd>Levels: brightness and contrast</dd>
+          <dt><kbd class="ui-kbd">A</kbd></dt><dd>Contrast of what is on screen</dd>
+          <dt><kbd class="ui-kbd">I</kbd></dt><dd>Invert</dd>
+          <dt><kbd class="ui-kbd">E</kbd></dt><dd>Equalize</dd>
+          <dt><kbd class="ui-kbd">S</kbd></dt><dd>Sharpen</dd>
+          <dt><kbd class="ui-kbd">C</kbd></dt><dd>Colour map</dd>
+          <dt><kbd class="ui-kbd">D</kbd></dt><dd>Density</dd>
+          <dt><kbd class="ui-kbd">O</kbd></dt><dd>Compare with the scan as scanned</dd>
+          <dt><kbd class="ui-kbd">R</kbd></dt><dd>Reset the image tools</dd>
+        </dl>
+        <div class="ui-pop__head">Layout</div>
+        <dl class="ui-keylist">
+          <dt><kbd class="ui-kbd">Q</kbd></dt><dd>Scans</dd>
+          <dt><kbd class="ui-kbd">]</kbd></dt><dd>Panel</dd>
+          <dt><kbd class="ui-kbd">\</kbd></dt><dd>Focus</dd>
+          <dt><kbd class="ui-kbd">?</kbd></dt><dd>These shortcuts</dd>
+          <dt><kbd class="ui-kbd">Esc</kbd></dt><dd>Close, cancel, whole scan</dd>
+        </dl>
+      </div>
     </div>
   </div>
 
     <div class="ui-menu">
       <button class="ui-avatar" id="ui-avatar" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="ui-menu" title="__DEMO_USER__">
-        <span class="ui-avatar__circle">__DEMO_INITIAL__</span><i class="fas fa-chevron-down ui-avatar__caret" aria-hidden="true"></i><span class="he-visually-hidden">Menu</span>
+        <span class="ui-avatar__circle">__DEMO_INITIAL__</span><svg class="ui-ic ui-avatar__caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg><span class="he-visually-hidden">Menu</span>
       </button>
       <div class="he-card ui-menu__pop" id="ui-menu" hidden>
         <div class="ui-menu__who">
@@ -82,16 +116,16 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
           <div class="ui-menu__whotext"><b id="ui-user">__DEMO_USER__</b><span class="he-muted">Supervisor</span></div>
         </div>
         <nav class="ui-menu__nav" aria-label="Main">
-          <a class="ui-menu__item is-active" href="scan" aria-current="page"><i class="fas fa-eye" aria-hidden="true"></i><span>Scan</span></a>
-          <a class="ui-menu__item" href="scans"><i class="fas fa-th-list" aria-hidden="true"></i><span>Scans</span></a>
-          <a class="ui-menu__item" href="log"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Log</span></a>
-          <a class="ui-menu__item" href="operators"><i class="fas fa-users" aria-hidden="true"></i><span>Operators</span></a>
-          <a class="ui-menu__item" href="license"><i class="fas fa-key" aria-hidden="true"></i><span>License</span></a>
+          <a class="ui-menu__item is-active" href="scan" aria-current="page"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span>Scan</span></a>
+          <a class="ui-menu__item" href="scans"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Scans</span></a>
+          <a class="ui-menu__item" href="log"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16" rx="1.5"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg><span>Log</span></a>
+          <a class="ui-menu__item" href="operators"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.5" r="3"/><path d="M3 19c.8-3.2 3-5 6-5s5.2 1.8 6 5M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14.3c1.8.7 3 2.3 3.5 4.7"/></svg><span>Operators</span></a>
+          <a class="ui-menu__item" href="license"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l3 3M13.5 9.5l2 2"/></svg><span>License</span></a>
         </nav>
         <div class="ui-menu__theme"><span>Theme</span>
-          <div class="ui-seg" role="group" aria-label="Theme"><button type="button" data-ui-theme="dark" aria-pressed="true"><i class="fas fa-moon" aria-hidden="true"></i>Dark</button><button type="button" data-ui-theme="light" aria-pressed="false"><i class="fas fa-sun" aria-hidden="true"></i>Light</button></div>
+          <div class="ui-seg" role="group" aria-label="Theme"><button type="button" data-ui-theme="dark" aria-pressed="true"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>Dark</button><button type="button" data-ui-theme="light" aria-pressed="false"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg>Light</button></div>
         </div>
-        <form class="ui-logout" method="post" action="logout"><button type="submit"><i class="fas fa-sign-out-alt" aria-hidden="true"></i>Log out</button></form>
+        <form class="ui-logout" method="post" action="logout"><button type="submit"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4.5H6a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 6 19.5h4M15 8l4 4-4 4M19 12H9.5"/></svg>Log out</button></form>
         <div class="ui-menu__site"><span class="ui-menu__wordmark">QUANTUM DETECTION</span><span>quantum-detection.com</span></div>
       </div>
     </div>
@@ -102,7 +136,7 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
 
 <div class="ui-scanbody" id="viewer">
   <nav class="ui-rail ui-rail--left" aria-label="Recent scans">
-    <button class="ui-railbtn" id="sl_toggle" type="button" aria-controls="scansdrawer" aria-expanded="false" title="Scans ( [ )"><i class="fas fa-bars"></i></button>
+    <button class="ui-railbtn" id="sl_toggle" type="button" aria-controls="scansdrawer" aria-expanded="false" title="Scans ( Q )"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
     <span class="ui-rail__count" id="sl_count"></span>
     <div class="ui-minis" id="sl_minis"></div>
   </nav>
@@ -115,7 +149,7 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
         <section class="he-card ui-waitcard" id="waitsec" hidden>
           <div class="he-card__head"><h2 class="he-section-title">Waiting for a decision</h2></div>
           <p class="ui-waitcard__text" id="wait_text"></p>
-          <button class="he-btn he-btn--accent" id="wait_open" type="button"><i class="fas fa-clipboard-check he-btn__icon"></i>Next scan</button>
+          <button class="he-btn he-btn--accent" id="wait_open" type="button"><svg class="ui-ic he-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16" rx="1.5"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>Next scan</button>
           <button class="he-btn ui-waitcard__then" id="wait_then" type="button" hidden></button>
         </section>
       </div>
@@ -139,8 +173,9 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
           <button class="he-btn he-btn--accent ui-btn-sm" type="submit" id="mp_save">Save</button>
         </div>
       </form>
-      <form class="he-card ui-scalepop" id="scalepop" hidden>
-        <div class="ui-pop__head">Set scale</div>
+      <form class="he-card ui-scalepop" id="scalepop" autocomplete="off" hidden>
+        <div class="ui-pop__head" id="sc_title">Set scale</div>
+        <div id="sc_cont">
         <div class="ui-scalepop__q">How big is the container in this scan?</div>
         <div class="ui-scalepop__lab">Length</div>
         <div class="ui-scalepop__grid ui-scalepop__grid--4" id="sc_len">
@@ -154,8 +189,13 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
           <button type="button" data-hgt="2.591"><b>8 ft 6 in</b><small>2.59 m</small></button>
           <button type="button" data-hgt="2.896"><b>9 ft 6 in</b><small>2.90 m</small></button>
         </div>
-        <label class="ui-scalepop__line">Or type it: your line is <input class="he-input" id="sc_line" type="number" min="0.05" max="100" step="0.01" inputmode="decimal"> m long</label>
-        <p class="he-muted ui-scalepop__hint" id="sc_hint">Pick the length and the height.</p>
+        </div>
+        <label class="ui-scalepop__line"><span id="sc_linelab">Or type it: your line is</span> <input class="he-input" id="sc_line" type="text" inputmode="decimal" maxlength="9"> m long</label>
+        <div class="ui-scalepop__lab">Use it for</div>
+        <div class="ui-seg ui-seg--full" role="group" aria-label="Use the scale for" id="sc_scope">
+          <button type="button" data-scope="all" aria-pressed="true" title="The pixel size of the scanner: every scan without a scale of its own">Every scan</button><button type="button" data-scope="scan" aria-pressed="false" title="Kept with the review of this scan; other scans keep theirs">Only this scan</button>
+        </div>
+        <p class="he-muted ui-scalepop__hint" id="sc_hint" role="status">Pick the length and the height.</p>
         <div class="ui-pop__btns">
           <button class="he-btn ui-btn-sm" type="button" id="sc_cancel">Cancel</button>
           <button class="he-btn he-btn--accent ui-btn-sm" type="submit" id="sc_save" disabled>Save</button>
@@ -166,20 +206,20 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
     <aside class="ui-drawer ui-drawer--left" id="scansdrawer" aria-label="Scans">
       <div class="ui-drawer__head">
         <span class="ui-drawer__title">Scans <span class="he-muted" id="sl_total"></span></span>
-        <button class="ui-iconbtn ui-iconbtn--plain" id="sl_close" type="button" title="Fold ( [ )" aria-label="Fold the scans"><i class="fas fa-angle-double-left"></i></button>
+        <button class="ui-iconbtn ui-iconbtn--plain" id="sl_close" type="button" title="Fold ( Q )" aria-label="Fold the scans"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 6l-6 6 6 6M18 6l-6 6 6 6"/></svg></button>
       </div>
       <div class="ui-seg ui-seg--full" role="group" aria-label="Show" id="sl_filter">
         <button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="review" aria-pressed="false">To review</button><button type="button" data-filter="high" aria-pressed="false">High risk</button>
       </div>
       <div class="ui-slist" id="sl_list"></div>
-      <a class="ui-drawer__foot" href="scans">All scans, with filters<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      <a class="ui-drawer__foot" href="scans">All scans, with filters<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </aside>
 
     <aside class="ui-drawer ui-drawer--right" id="panel" aria-label="Findings and details">
       <div class="ui-drawer__head">
         <span class="ui-riskchip is-idle" id="hero"><i class="fas fa-image" id="heroicon" aria-hidden="true"></i><span id="herolabel">Result</span><b id="herovalue">No scan open</b></span>
         <span class="he-muted ui-drawer__sum" id="herochip" hidden></span>
-        <button class="ui-iconbtn ui-iconbtn--plain" id="panelclose" type="button" title="Fold the panel ( ] )" aria-label="Fold the panel"><i class="fas fa-angle-double-right"></i></button>
+        <button class="ui-iconbtn ui-iconbtn--plain" id="panelclose" type="button" title="Fold the panel ( ] )" aria-label="Fold the panel"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 6l6 6-6 6M6 6l6 6-6 6"/></svg></button>
       </div>
       <div class="ui-tabs" role="tablist" aria-label="Panel">
         <button type="button" role="tab" data-tab="findings" aria-selected="true">Findings<span class="ui-tabs__n" id="fcount"></span></button>
@@ -208,7 +248,7 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
           <div class="ui-panesect" id="mksec" hidden>
             <div class="ui-panesect__head"><h2 class="he-section-title">Annotations</h2><span class="he-muted" id="mkcount"></span></div>
             <div id="marks"></div>
-            <p class="he-muted ui-hint">Annotate (N): draw a box on the image and write a comment. An annotation is a reason for Suspect.</p>
+            <p class="he-muted ui-hint">Annotate (M): draw a box on the image and write a comment. An annotation is a reason for Suspect.</p>
           </div>
           <p class="he-muted ui-hint" id="notes_none">Notes and annotations can be added once the analysis is finished.</p>
         </section>
@@ -237,84 +277,88 @@ if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(local
       <label class="ui-slider"><span>Sharpen</span><input type="range" id="lv_sharp" min="0" max="100" step="5" value="0"><output id="lv_sharp_v">0</output></label>
       <div class="ui-levels__win he-muted" id="lv_win"></div>
       <div class="ui-levels__btns">
-        <button class="he-btn ui-btn-sm" type="button" id="lv_auto"><i class="fas fa-magic he-btn__icon"></i>Auto</button>
+        <button class="he-btn ui-btn-sm" type="button" id="lv_auto"><svg class="ui-ic he-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l10-10M14.5 4v2.5M14.5 12.5V15M9 9.5h2.5M18 9.5h2.5M11 6l1.5 1.5M18 6l-1.5 1.5"/></svg>Auto</button>
         <label class="he-check"><input type="checkbox" id="lv_invert">Invert</label>
-        <button class="he-btn ui-btn-sm" type="button" id="lv_reset"><i class="fas fa-undo he-btn__icon"></i>Reset</button>
-      </div>
-    </div>
-    <div class="he-card ui-pop ui-decpop" id="decpop" hidden role="dialog" aria-labelledby="dp_title">
-      <div class="ui-pop__title" id="dp_title"></div>
-      <p class="he-muted" id="dp_text"></p>
-      <div class="ui-pop__btns">
-        <button class="he-btn ui-btn-sm" id="dp_cancel" type="button">Cancel</button>
-        <button class="he-btn ui-btn-sm" id="d_reopen" type="button" hidden><i class="fas fa-lock-open he-btn__icon"></i>Reopen</button>
-        <button class="he-btn ui-btn-sm" id="dp_ok" type="button"></button>
+        <button class="he-btn ui-btn-sm" type="button" id="lv_reset"><svg class="ui-ic he-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4h-4"/></svg>Reset</button>
       </div>
     </div>
   </div>
 
   <nav class="ui-rail ui-rail--right" aria-label="Panel">
-    <button class="ui-railbtn" id="panelbtn" type="button" aria-controls="panel" aria-expanded="true" title="Panel ( ] )"><i class="fas fa-angle-double-left"></i></button>
+    <button class="ui-railbtn" id="panelbtn" type="button" aria-controls="panel" aria-expanded="true" title="Panel ( ] )"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 6l-6 6 6 6M18 6l-6 6 6 6"/></svg></button>
     <span class="ui-rail__badge" id="rr_count" hidden></span>
-    <button class="ui-railbtn" type="button" data-tab="findings" title="Findings"><i class="fas fa-expand"></i></button>
-    <button class="ui-railbtn" type="button" data-tab="cargo" title="Cargo"><i class="fas fa-cube"></i></button>
-    <button class="ui-railbtn" type="button" data-tab="notes" title="Notes"><i class="far fa-comment-alt"></i></button>
-    <button class="ui-railbtn" type="button" data-tab="details" title="Details"><i class="fas fa-info-circle"></i></button>
+    <button class="ui-railbtn" type="button" data-tab="findings" title="Findings"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg></button>
+    <button class="ui-railbtn" type="button" data-tab="cargo" title="Cargo"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg></button>
+    <button class="ui-railbtn" type="button" data-tab="notes" title="Notes"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
+    <button class="ui-railbtn" type="button" data-tab="details" title="Details"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></button>
     <span class="ui-rail__sep"></span>
-    <button class="ui-railbtn" id="ovbtn" type="button" aria-controls="layers" aria-expanded="false" title="Overlays"><i class="fas fa-layer-group"></i></button>
+    <button class="ui-railbtn" id="ovbtn" type="button" aria-controls="layers" aria-expanded="false" title="Overlays"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l9 5-9 5-9-5zM3 14.5l9 5 9-5"/></svg></button>
   </nav>
 </div>
 
 <footer class="ui-bottom" id="bottombar">
   <div class="ui-bottom__id">
     <div><span class="he-muted" id="vlabel">Scan number</span><b id="vname">—</b></div>
-    <div class="he-muted" id="vmeta"><i class="far fa-clock" aria-hidden="true"></i><span id="vtime"></span></div>
+    <div class="he-muted" id="vmeta"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="vtime"></span></div>
   </div>
   <div class="ui-bottom__tools" id="tools" role="toolbar" aria-label="Image tools">
-    <button class="ui-tool is-on" type="button" data-mode="pan" title="Move and select (V)"><i class="fas fa-mouse-pointer"></i><span>Select</span></button>
-    <button class="ui-tool" type="button" id="z_full" title="Fit the whole scan (0)"><i class="fas fa-compress"></i><span>Fit</span></button>
-    <button class="ui-tool" type="button" id="tb_loupe" aria-pressed="false" title="Loupe: a magnifier that follows the mouse (Z)"><i class="fas fa-search-plus"></i><span>Loupe</span></button>
+    <button class="ui-tool is-on" type="button" data-mode="pan" title="Move and select (V)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5l13.5 7.8-5.8 1.7-1.9 5.9z"/></svg><span>Select</span></button>
+    <button class="ui-tool" type="button" id="z_full" title="Fit the whole scan (0)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg><span>Fit</span></button>
+    <button class="ui-tool" type="button" id="tb_loupe" aria-pressed="false" title="Loupe: a magnifier that follows the mouse (G)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2"/><path d="M14.5 14.5L21 21"/></svg><span>Loupe</span></button>
     <span class="ui-bottom__sep"></span>
     <div class="ui-bslider"><label for="lv_bright"><span>Brightness</span><output id="lv_bright_v">0</output></label><input type="range" id="lv_bright" min="-100" max="100" step="1" value="0"></div>
     <div class="ui-bslider"><label for="lv_contrast"><span>Contrast</span><output id="lv_contrast_v">0</output></label><input type="range" id="lv_contrast" min="0" max="100" step="1" value="0"></div>
-    <button class="ui-tool ui-tool--slim" type="button" id="tb_levels" aria-expanded="false" aria-controls="levels" title="Levels: histogram, sharpen amount, Auto (B)"><i class="fas fa-chart-area"></i><span>Levels</span></button>
+    <button class="ui-tool ui-tool--slim" type="button" id="tb_levels" aria-expanded="false" aria-controls="levels" title="Levels: histogram, sharpen amount, Auto (B)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h18M4 19c2.5 0 3.2-9 6-9s3 5 5 5 2.6-9 5-9"/></svg><span>Levels</span></button>
     <div class="ui-decide" role="group" aria-label="Decision">
-      <button class="ui-dbtn ui-dbtn--clear" id="d_clear" type="button" disabled title="Clear" aria-label="Clear"><span class="ui-dbtn__ring"><i class="fas fa-check"></i><span class="ui-dbtn__lock"><i class="fas fa-lock"></i></span></span><span class="ui-dbtn__label">Clear</span></button>
-      <button class="ui-dbtn ui-dbtn--suspect" id="d_inspect" type="button" disabled title="Suspect" aria-label="Suspect"><span class="ui-dbtn__ring"><i class="far fa-flag"></i><span class="ui-dbtn__lock"><i class="fas fa-lock"></i></span></span><span class="ui-dbtn__label">Suspect</span></button>
+      <button class="ui-dbtn ui-dbtn--clear" id="d_clear" type="button" disabled title="Clear" aria-label="Clear"><span class="ui-dbtn__ring"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="ui-dbtn__lock"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="ui-dbtn__label">Clear</span></button>
+      <button class="ui-dbtn ui-dbtn--suspect" id="d_inspect" type="button" disabled title="Suspect" aria-label="Suspect"><span class="ui-dbtn__ring"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 21V4h11l-2 4 2 4H6"/></svg><span class="ui-dbtn__lock"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="ui-dbtn__label">Suspect</span></button>
     </div>
-    <button class="ui-tool" type="button" id="tb_invert" aria-pressed="false" title="Invert (I)"><i class="fas fa-adjust"></i><span>Invert</span></button>
-    <button class="ui-tool" type="button" id="tb_equalize" aria-pressed="false" title="Equalize: detail in very dark and very bright areas at the same time (E)"><i class="fas fa-signal"></i><span>Equalize</span></button>
-    <button class="ui-tool" type="button" id="tb_sharp" aria-pressed="false" title="Sharpen (S)"><i class="fas fa-bullseye"></i><span>Sharpen</span></button>
-    <button class="ui-tool" type="button" id="tb_cmap" aria-pressed="false" title="Colour map: dense dark blue, lighter green and yellow, empty white (C)"><i class="fas fa-palette"></i><span>Colour map</span></button>
-    <button class="ui-tool" type="button" id="tb_density" aria-pressed="false" title="Density: amber where the X-ray could hardly pass through (D)"><i class="fas fa-dot-circle"></i><span>Density</span></button>
-    <button class="ui-tool" type="button" id="tb_compare" aria-pressed="false" title="Compare: drag the line; the scan as scanned on the left, with the tools on the right (K)"><i class="fas fa-columns"></i><span>Compare</span></button>
-    <button class="ui-tool" type="button" id="tb_reset" title="Reset the image tools: the scan as scanned (R)"><i class="fas fa-undo"></i><span>Reset</span></button>
+    <button class="ui-tool" type="button" id="tb_invert" aria-pressed="false" title="Invert (I)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><path class="fl" d="M20 4v14a2 2 0 0 1-2 2H4z"/></svg><span>Invert</span></button>
+    <button class="ui-tool" type="button" id="tb_equalize" aria-pressed="false" title="Equalize: detail in very dark and very bright areas at the same time (E)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20V11M10 20V5M15 20v-7M20 20v-4"/></svg><span>Equalize</span></button>
+    <button class="ui-tool" type="button" id="tb_sharp" aria-pressed="false" title="Sharpen (S)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l9 16H3z"/></svg><span>Sharpen</span></button>
+    <button class="ui-tool" type="button" id="tb_cmap" aria-pressed="false" title="Colour map: dense dark blue, lighter green and yellow, empty white (C)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/></svg><span>Colour map</span></button>
+    <button class="ui-tool" type="button" id="tb_density" aria-pressed="false" title="Density: amber where the X-ray could hardly pass through (D)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><circle class="fl" cx="12" cy="12" r="3.5"/></svg><span>Density</span></button>
+    <button class="ui-tool" type="button" id="tb_compare" aria-pressed="false" title="Compare: drag the line; the scan as scanned on the left, with the tools on the right (O)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 2.5v19"/></svg><span>Compare</span></button>
+    <button class="ui-tool" type="button" id="tb_reset" title="Reset the image tools: the scan as scanned (R)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4h-4"/></svg><span>Reset</span></button>
     <span class="ui-bottom__sep"></span>
-    <button class="ui-tool" type="button" data-mode="ruler" title="Measure: drag between two points (L)"><i class="fas fa-ruler"></i><span>Measure</span></button>
-    <button class="ui-tool" type="button" data-mode="mark" title="Annotate: draw a box and write a comment (N)"><i class="far fa-square"></i><span>Annotate</span></button>
+    <button class="ui-tool" type="button" data-mode="ruler" title="Measure: drag between two points (L)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Measure</span></button>
+    <button class="ui-tool" type="button" data-mode="mark" title="Annotate: draw a box and write a comment (M)"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="6" width="16" height="12" rx="1"/><path d="M12 9.5v5M9.5 12h5"/></svg><span>Annotate</span></button>
   </div>
   <div class="ui-bottom__right">
     <div class="ui-fnav">
       <div class="ui-fnav__head"><span id="z_which_label">Findings</span><b id="z_which"></b></div>
       <div class="ui-fnav__btns">
-        <button class="ui-fnav__btn" id="z_prev" type="button" title="Previous finding (←)" aria-label="Previous finding"><i class="fas fa-chevron-left"></i></button>
-        <button class="ui-fnav__btn" id="z_next" type="button" title="Next finding (→)" aria-label="Next finding"><i class="fas fa-chevron-right"></i></button>
+        <button class="ui-fnav__btn" id="z_prev" type="button" title="Previous finding (←)" aria-label="Previous finding"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="ui-fnav__btn" id="z_next" type="button" title="Next finding (→)" aria-label="Next finding"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </div>
-    <a class="ui-tool" id="reportlink" href="#" target="_blank" rel="noopener" hidden title="The report of this scan: the image, every finding with its verdict, the annotations and notes, the decision"><i class="far fa-file-alt"></i><span>Report</span></a>
+    <a class="ui-tool" id="reportlink" href="#" target="_blank" rel="noopener" hidden title="The report of this scan: the image, every finding with its verdict, the annotations and notes, the decision"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><span>Report</span></a>
   </div>
 </footer>
+<div class="ui-confirm" id="confirm" hidden>
+  <div class="he-card ui-confirm__box" role="alertdialog" aria-modal="true" aria-labelledby="cf_title" aria-describedby="cf_text">
+    <div class="ui-confirm__head"><span class="ui-confirm__icon" id="cf_icon"></span><h2 class="ui-confirm__title" id="cf_title"></h2></div>
+    <p class="ui-confirm__text" id="cf_text"></p>
+    <p class="ui-confirm__facts" id="cf_facts"></p>
+    <p class="ui-confirm__warn" id="cf_warn" hidden></p>
+    <p class="he-muted ui-confirm__note" id="cf_note"></p>
+    <div class="ui-confirm__btns">
+      <button class="he-btn" id="cf_cancel" type="button">Cancel</button>
+      <button class="he-btn ui-confirm__ok" id="cf_ok" type="button"></button>
+    </div>
+  </div>
+</div>
 <div class="ui-dropzone">Drop the scan to analyse it</div>
 
   </div>
   <div class="he-banner" role="alert" hidden><i class="fas fa-exclamation-triangle he-banner__icon"></i><span class="he-banner__text"></span></div>
   <div class="he-toasts" aria-live="polite"></div>
 </main>
-<script src="static/he/he-ui.js?v=1858a95a336f"></script>
-<script src="static/ui/shell.js?v=1858a95a336f"></script>
-<script src="demo/ui.js?v=1858a95a336f"></script>
-<script src="static/ui/scan.js?v=1858a95a336f"></script>
-<script src="static/ui/review.js?v=1858a95a336f"></script>
-<script src="static/ui/scanlist.js?v=1858a95a336f"></script>
+<script src="static/he/he-ui.js?v=4fa2abbc7be9"></script>
+<script src="static/ui/shell.js?v=4fa2abbc7be9"></script>
+<script src="demo/ui.js?v=4fa2abbc7be9"></script>
+<script src="static/ui/scan.js?v=4fa2abbc7be9"></script>
+<script src="static/ui/review.js?v=4fa2abbc7be9"></script>
+<script src="static/ui/scanlist.js?v=4fa2abbc7be9"></script>
 </body>
 </html>

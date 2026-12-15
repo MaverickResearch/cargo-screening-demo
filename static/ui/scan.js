@@ -1,7 +1,7 @@
 /* Scan screen: upload with progress, live analysis over SSE, a saved result opens from scan#<result id>,
    zoom and pan, the image tools, the ruler and its scale, the annotations the operator draws on the image.
    The scan fills the screen between the top bar and the bottom bar. The rails at its sides open two drawers over
-   the image: the recent scans on the left ("[", scanlist.js) and the panel on the right ("]": Findings, Cargo,
+   the image: the recent scans on the left (Q, scanlist.js) and the panel on the right ("]": Findings, Cargo,
    Notes, Details); Focus ("\") folds both. Overlays (the last button of the right rail) switch the findings, the
    annotations and the container outline on or off and make them fainter; while H is held they are all hidden.
    The image tools work on the scan's own grey levels:
@@ -14,9 +14,9 @@
        (C: dense dark blue, then blue, green, yellow, empty white); Density (D: amber where the level is under 3 % of
        the scale, where the X-ray could hardly pass through); Compare (K: a line to drag, the scan as scanned on its
        left, with the tools on its right); Reset (R);
-     - Loupe (Z): a magnifier that follows the mouse; the mouse wheel and a double click zoom; Fit (0).
+     - Loupe (G): a magnifier that follows the mouse; the mouse wheel and a double click zoom; Fit (0).
    Modes of the pointer: Select (V) moves and selects (a finding clicked on the image opens its card on the right),
-   Measure (L) between two points, Annotate (N) draws a box for a comment. Measure shows metres once the scan has a
+   Measure (L) between two points, Annotate (M) draws a box for a comment. Measure shows metres once the scan has a
    scale: a supervisor sets it with the button next to the line (Set scale: the size of the container, or the length
    of the line), or the service knows its pixel size (health.scale); else it shows pixels. The verdicts, the
    annotations, the notes, the decision and the scale of the scan are kept by review.js, loaded after this script
@@ -87,6 +87,7 @@ const REV = {
   waiting() {},                       // the scans that wait may have changed
   done() { return true; },            // the open scan needs nothing more from the operator: decided, or nothing to decide
   decided() { return false; },        // the open scan has its decision
+  asking() { return false; },         // Clear, Suspect or Reopen is being confirmed (its dialog is open)
   canScale() { return false; },       // the scale of this scan can be kept (its review is read)
   setScale(value) { return Promise.resolve(null); }   // keep the scale of this scan; the review, or null
 };
@@ -95,12 +96,15 @@ const REV = {
 let C = {};
 function readColors() {
   const cs = getComputedStyle(root), v = n => cs.getPropertyValue(n).trim();
+  // white: the highlight of what is selected, in both themes; on: the words on a coloured label (dark on the bright
+  // colours of the dark theme, white on the deep ones of the light theme); finding: what the analysis found at a high
+  // risk, so red stays for a threat the operator confirmed
   C = {red: v("--he-color-state-red"), amber: v("--he-color-state-amber"), blue: v("--he-color-state-blue"),
        green: v("--he-color-state-green"), gray: v("--he-color-state-gray"), accent: v("--he-color-accent"),
-       bg: v("--he-color-bg"), white: v("--he-color-on-state"), text: v("--he-color-text"), muted: v("--he-color-text-muted"),
-       surface: v("--he-color-surface"), border: v("--he-color-border")};
+       bg: v("--he-color-bg"), white: "#FFFFFF", on: v("--he-color-on-state"), text: v("--he-color-text"), muted: v("--he-color-text-muted"),
+       surface: v("--he-color-surface"), border: v("--he-color-border"), finding: v("--ui-color-finding") || v("--he-color-state-amber")};
 }
-function sevColor(s) { return s === "high" || s === "critical" ? C.red : s === "low" ? C.blue : C.amber; }
+function sevColor(s) { return s === "high" || s === "critical" ? C.finding : s === "low" ? C.blue : C.amber; }
 function rgbOf(hex) {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex || "");
   return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
@@ -425,16 +429,45 @@ function tag(c, b, text, col, lw, darkText) {
   const w = c.measureText(text).width + 8 * lw, h = 17 * lw;
   let y = b[1] - h - 2 * lw; if (y < curView().y) y = b[3] + 2 * lw;
   c.fillStyle = col; c.fillRect(b[0], y, w, h);
-  c.fillStyle = darkText ? "#000" : C.white; c.fillText(text, b[0] + 4 * lw, y + 12.5 * lw);
+  c.fillStyle = darkText ? "#000" : C.on; c.fillText(text, b[0] + 4 * lw, y + 12.5 * lw);
   return y;
 }
-// the note of a finding, under its box
-function noteTag(c, b, text, lw, below) {
-  c.font = "italic 600 " + (12 * lw) + "px " + getComputedStyle(document.body).fontFamily;
-  const t = "“" + clip(text, 60) + "”", w = c.measureText(t).width + 12 * lw, h = 19 * lw, y = b[3] + (below ? 22 : 3) * lw;
-  c.fillStyle = alpha(C.surface, 0.92); c.fillRect(b[0], y, w, h);
-  c.fillStyle = C.accent; c.fillRect(b[0], y, 3 * lw, h);
-  c.fillStyle = C.text; c.fillText(t, b[0] + 7 * lw, y + 13.5 * lw);
+// the note of a finding, under its box (below its label when the label is there): one line cut to the width of the
+// box; open (the selected finding or the one under the pointer) the whole note, up to 8 lines, drawn over the rest
+function noteTag(c, b, text, lw, open, below) {
+  const t = String(text).replace(/\s+/g, " ").trim(), v = curView(), pad = 28 * lw, lh = 16 * lw;
+  c.font = "500 " + (12 * lw) + "px " + getComputedStyle(document.body).fontFamily;
+  const room = open ? Math.min(300 * lw, v.w - pad - 16 * lw) : b[2] - b[0] + 2 * lw - pad;
+  const lines = open ? wrapText(c, t, room, 8) : room >= 40 * lw ? [fitText(c, t, room, false)] : [];
+  const tw = lines.reduce((m, ln) => Math.max(m, c.measureText(ln).width), 0);
+  const w = lines.length ? tw + pad : 25 * lw, h = Math.max(1, lines.length) * lh + 5 * lw;
+  let x = b[0] - lw, y = b[3] + (below ? 21 : 3) * lw;
+  if (y + h > v.y + v.h) {
+    if (open) y = Math.max(v.y, b[1] - h - 21 * lw); else { x = b[2] + 4 * lw; y = b[1]; }
+  }
+  if (x + w > v.x + v.w) x = Math.max(v.x, v.x + v.w - w);
+  c.fillStyle = alpha(C.surface, open ? 0.97 : 0.92); c.fillRect(x, y, w, h);
+  c.strokeStyle = C.accent; c.lineWidth = (open ? 1.5 : 1) * lw; c.strokeRect(x, y, w, h);
+  const ix = x + 7 * lw, iy = y + 5.5 * lw;     // a speech bubble: a note
+  c.fillStyle = C.accent; c.beginPath();
+  c.moveTo(ix, iy); c.lineTo(ix + 11 * lw, iy); c.lineTo(ix + 11 * lw, iy + 7 * lw); c.lineTo(ix + 4 * lw, iy + 7 * lw);
+  c.lineTo(ix, iy + 10.5 * lw); c.closePath(); c.fill();
+  c.fillStyle = C.text; lines.forEach((ln, i) => c.fillText(ln, x + 23 * lw, y + 14.5 * lw + i * lh));
+}
+function fitText(c, s, maxW, more) {
+  if (!more && c.measureText(s).width <= maxW) return s;
+  let t = s; while (t.length > 1 && c.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+  return t.trimEnd() + "…";
+}
+function wrapText(c, text, maxW, maxLines) {
+  const lines = []; let cur = "";
+  text.split(" ").forEach(w => {
+    const t = cur ? cur + " " + w : w;
+    if (!cur || c.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = w; }
+  });
+  if (cur) lines.push(cur);
+  const more = lines.length > maxLines; if (more) lines.length = maxLines;
+  return lines.map((ln, i) => fitText(c, ln, maxW, more && i === lines.length - 1));
 }
 function clip(t, n) { t = String(t || "").replace(/\s+/g, " "); return t.length > n ? t.slice(0, n - 1) + "…" : t; }
 function findingTag(f) { return "#" + f.id + " · " + (TYPE[f.type] || f.category || "") + " " + Math.round((f.confidence || 0) * 100) + "%"; }
@@ -464,7 +497,10 @@ function draw() {
     tag(c, S.opRegion, "Region selected by the operator", C.accent, lw);
   }
   if (show) X.draw(c, lw);
-  if (show && $("#t_boxes").checked) S.findings.forEach(f => {
+  // The selected finding and the one under the pointer are drawn last, over the others, and only they carry the full
+  // label: the others their number, so the labels of findings close together do not cover each other.
+  const onTop = f => (S.sel === f.id ? 2 : S.hover === f.id ? 1 : 0), below = {};
+  if (show && $("#t_boxes").checked) S.findings.slice().sort((a, b) => onTop(a) - onTop(b)).forEach(f => {
     const b = f.bbox_full, sel = S.sel === f.id, hov = !sel && S.hover === f.id, vd = REV.verdict(f.id);
     const col = vd === "false_alarm" ? C.gray : vd === "threat" ? C.red : sevColor(f.severity);
     if (sel) { c.fillStyle = alpha(col, 0.18); box(c, b); c.fill(); }
@@ -472,12 +508,17 @@ function draw() {
     c.strokeStyle = col; c.lineWidth = (vd === "threat" ? 3.5 : sel || hov ? 3.5 : vd === "false_alarm" ? 1.5 : 2.5) * lw;
     if (vd === "false_alarm") c.setLineDash([6 * lw, 5 * lw]);
     box(c, b); c.stroke(); c.setLineDash([]);
-    const text = vd === "threat" ? "#" + f.id + " · Threat" : vd === "false_alarm" ? "#" + f.id + " · False alarm" : findingTag(f);
-    const y = tag(c, b, text, sel ? C.white : col, lw, sel || (!vd && (f.severity === "medium" || f.severity === "low")));
-    const note = REV.note(f.id);
-    if (note) noteTag(c, b, note, lw, y > b[3]);
+    const text = !(sel || hov) ? "#" + f.id : vd === "threat" ? "#" + f.id + " · Threat"
+      : vd === "false_alarm" ? "#" + f.id + " · False alarm" : findingTag(f);
+    below[f.id] = tag(c, b, text, sel ? C.white : col, lw, sel) > b[3];
   });
+  // the notes of the findings: one line each, then the annotations, then the whole note of the selected one on top
+  const notes = open => { if (show && $("#t_boxes").checked) S.findings.forEach(f => {
+    const t = REV.note(f.id); if (t && open === onTop(f) > 0) noteTag(c, f.bbox_full, t, lw, open, below[f.id]);
+  }); };
+  notes(false);
   if (show && $("#t_marks").checked) REV.draw(c, lw);
+  notes(true);
   c.globalAlpha = 1;
   drawRuler(c, lw);
   drawDraft(c, lw);
@@ -511,10 +552,10 @@ function drawLoupe(c, v, s) {   // a circle that shows three times closer what i
 function placeOnImage(v, s) {
   const lab = $("#cmp_labels"), on = S.cmp && !!S.proc;
   lab.hidden = !on; if (on) lab.style.left = (S.cmpX * S.cw) + "px";
-  const rb = $("#rulerbtn"), r = S.ruler, show = !!(r && !r.live && S.rulerBox && maySet() && REV.canScale());
+  const rb = $("#rulerbtn"), r = S.ruler, show = !!(r && !r.live && S.rulerBox && maySet());
   rb.hidden = !show;
   if (show) {
-    rb.textContent = S.scanScale ? "Change scale" : "Set scale";
+    rb.textContent = scaleNow() ? "Change scale" : "Set scale";
     const bx = S.rulerBox;
     rb.style.left = Math.min(S.cw - 110, bx.x + bx.w + 6) + "px"; rb.style.top = Math.max(4, bx.y - 4) + "px";
   }
@@ -657,8 +698,8 @@ function setLoupe(on) {
   $("#tb_loupe").classList.toggle("is-on", on); $("#tb_loupe").setAttribute("aria-pressed", String(on));
   draw();
 }
-function rulerText(r) {
-  const dx = r.b.x - r.a.x, dy = r.b.y - r.a.y, px = Math.hypot(dx, dy), sc = scaleNow();
+function rulerText(r, scale) {         // scale: millimetres per pixel to read it with, else the scale now
+  const dx = r.b.x - r.a.x, dy = r.b.y - r.a.y, px = Math.hypot(dx, dy), sc = scale || scaleNow();
   if (!sc) return {main: fmt(px) + " px", note: ""};
   return {main: fmtLen(Math.hypot(dx * sc.x, dy * sc.y)), note: fmt(px) + " px"};
 }
@@ -694,7 +735,7 @@ function drawPick(c, lw) {
   const {nw, nh} = nat(), ok = b[2] - b[0] >= MIN_REGION && b[3] - b[1] >= MIN_REGION;
   c.fillStyle = "rgba(0, 0, 0, 0.45)"; c.beginPath(); c.rect(0, 0, nw, nh); c.rect(b[0], b[1], b[2] - b[0], b[3] - b[1]); c.fill("evenodd");
   c.strokeStyle = ok ? C.accent : C.amber; c.lineWidth = 2 * lw; c.setLineDash([8 * lw, 5 * lw]); box(c, b); c.stroke(); c.setLineDash([]);
-  tag(c, b, Math.round(b[2] - b[0]) + " × " + Math.round(b[3] - b[1]) + " px" + (ok ? "" : " · too small"), ok ? C.accent : C.amber, lw, !ok);
+  tag(c, b, Math.round(b[2] - b[0]) + " × " + Math.round(b[3] - b[1]) + " px" + (ok ? "" : " · too small"), ok ? C.accent : C.amber, lw);
 }
 const pickOk = b => !!b && b[2] - b[0] >= MIN_REGION && b[3] - b[1] >= MIN_REGION;
 function pickNote() {   // the size line and the button of the card, without building the card again
@@ -747,65 +788,112 @@ $("#markpop").addEventListener("submit", e => {
 $("#mp_cancel").onclick = () => { closeMarkPop(); draw(); };
 function clampPt(p) { const {nw, nh} = nat(); return {x: Math.min(Math.max(p.x, 0), nw), y: Math.min(Math.max(p.y, 0), nh)}; }
 
-// ---------- the scale of this scan: from the size of the container or the length of the line ----------
-const SC = {len: null, hgt: null};
+// ---------- Set scale: from the size of the container or the length of the line; for every scan or this one ----------
+// The pixel size of the scanner (Every scan) is a setting of the service: PUT api/settings pixel_size, millimetres per
+// pixel, given back by the health answer as scale. A scan may have its own (Only this scan: kept with its review, in
+// metres per pixel), which then wins. A typed line length sets the axis the line mostly runs along and keeps the other
+// one from the container size picked or the scale now; with no scale at all a pixel is taken as square.
+const SC = {len: null, hgt: null, scope: "all", v: null, saving: false};
+const PX_RANGE = [0.05, 50];          // millimetres per pixel, each way: what the service takes for pixel_size
+const across = r => Math.abs(r.b.x - r.a.x) >= Math.abs(r.b.y - r.a.y);   // the line runs mostly along the length
+const typedM = () => { const t = $("#sc_line").value.trim().replace(",", ".").replace(/\s*m$/i, ""); return t === "" ? 0 : Number(t); };
+function scaleFor(r, m) {             // millimetres per pixel {x, y} from the sizes picked and the length typed; 0: not known
+  const dx = Math.abs(r.b.x - r.a.x), dy = Math.abs(r.b.y - r.a.y), c = S.container, now = scaleNow() || {x: 0, y: 0};
+  const r4 = v => Math.round(v * 1e4) / 1e4;
+  let x = c && SC.len ? r4(SC.len * 1000 / (c[2] - c[0])) : now.x, y = c && SC.hgt ? r4(SC.hgt * 1000 / (c[3] - c[1])) : now.y;
+  if (!(m > 0)) return {x, y};
+  if (!(x > 0) && !(y > 0)) { x = y = r4(m * 1000 / Math.hypot(dx, dy)); return {x, y}; }
+  const a = across(r), rest = (m * 1000) ** 2 - (a ? dy * y : dx * x) ** 2, v = rest > 0 ? r4(Math.sqrt(rest) / (a ? dx : dy)) : 0;
+  return a ? {x: v, y} : {x, y: v};
+}
 function openScalePop() {
-  if (!maySet() || !REV.canScale()) return;
+  if (!maySet() || !S.ruler || S.ruler.live) return;
   closeMarkPop();
-  const cont = !!S.container;
-  SC.len = SC.hgt = null; $("#sc_line").value = "";
-  document.querySelectorAll("#sc_len button, #sc_hgt button").forEach(b => { b.disabled = !cont; b.classList.remove("is-on"); b.setAttribute("aria-pressed", "false"); });
-  $("#sc_line").disabled = !S.ruler;
+  const cont = !!S.container, mine = REV.canScale();
+  SC.len = SC.hgt = null; SC.scope = mine && S.scanScale ? "scan" : "all"; $("#sc_line").value = "";
+  document.querySelectorAll("#sc_len button, #sc_hgt button").forEach(b => { b.classList.remove("is-on"); b.setAttribute("aria-pressed", "false"); });
+  $("#sc_cont").hidden = !cont;
+  $("#sc_linelab").textContent = cont ? "Or type it: your line is" : "Your line is";
+  $("#sc_title").textContent = scaleNow() ? "Change scale" : "Set scale";
+  $('#sc_scope [data-scope="scan"]').disabled = !mine;    // no review kept for this scan: the scale can only be the scanner's
   $("#scalepop").hidden = false; S.scaleOpen = true; scaleNote(); draw();
   (cont ? $("#sc_len button") : $("#sc_line")).focus();
 }
-function closeScalePop() { const p = $("#scalepop"); if (p) p.hidden = true; if (S.scaleOpen) { S.scaleOpen = false; draw(); } }
+function closeScalePop() { const p = $("#scalepop"); if (p) p.hidden = true; SC.v = null; if (S.scaleOpen) { S.scaleOpen = false; draw(); } }
 function scaleNote() {
-  const t = parseFloat($("#sc_line").value), line = !!S.ruler && t > 0, cont = !!S.container, both = SC.len && SC.hgt;
-  $("#sc_hint").textContent = line ? "Your line becomes " + t.toFixed(2) + " m."
-    : !cont ? (S.ruler ? "No container outline in this scan: type the length of your line." : "No container outline in this scan: draw a line of known length with Measure first.")
-    : both ? "The container: " + SC.len.toFixed(2) + " m long, " + SC.hgt.toFixed(2) + " m high." : "Pick the length and the height.";
-  $("#sc_save").disabled = !(line || (cont && both));
+  const r = S.ruler; if (!r || !S.scaleOpen) return;
+  const m = typedM(), bad = $("#sc_line").value.trim() !== "" && !(m > 0), v = scaleFor(r, m), given = !!(SC.len || SC.hgt || m > 0);
+  const fits = n => n >= PX_RANGE[0] && n <= PX_RANGE[1], ok = given && !bad && fits(v.x) && fits(v.y), all = SC.scope === "all";
+  SC.v = ok ? v : null;
+  document.querySelectorAll("#sc_scope [data-scope]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scope === SC.scope)));
+  $("#sc_hint").textContent = ok ? "Your line will read " + rulerText(r, v).main + ". " + (!all ? "Only this scan uses it."
+      : S.scanScale && REV.canScale() ? "The scale of this scan is removed, so it uses this one too." : "Every scan without a scale of its own uses it.")
+    : bad ? "Type a number of metres, for example 2.5."
+    : !given ? (!S.container ? "No container outline in this scan: type how long your line really is."
+      : scaleNow() ? "Pick the length, the height or both, or type how long your line is." : "Pick the length and the height, or type how long your line is.")
+    : !(v.x > 0) ? "Now pick the length." : !(v.y > 0) ? "Now pick the height."
+    : "That cannot be right for this line: check the length.";
+  $("#sc_save").disabled = !ok || SC.saving;
 }
-function pickSize(group, key) {
+function pickSize(group, key) {       // a size clicked again is taken back; it replaces a typed length on the same axis
   $(group).addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;
-    SC[key] = +b.dataset[key === "len" ? "len" : "hgt"]; $("#sc_line").value = "";
-    $(group).querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", String(on)); });
+    const m = +b.dataset[key === "len" ? "len" : "hgt"];
+    SC[key] = SC[key] === m ? null : m;
+    if (SC[key] && S.ruler && across(S.ruler) === (key === "len")) $("#sc_line").value = "";
+    $(group).querySelectorAll("button").forEach(x => { const on = SC[key] != null && x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", String(on)); });
     scaleNote();
   });
 }
 pickSize("#sc_len", "len"); pickSize("#sc_hgt", "hgt");
 $("#sc_line").addEventListener("input", () => {
-  if ($("#sc_line").value) { SC.len = SC.hgt = null; document.querySelectorAll("#sc_len button, #sc_hgt button").forEach(x => { x.classList.remove("is-on"); x.setAttribute("aria-pressed", "false"); }); }
+  if ($("#sc_line").value.trim() && S.ruler) {     // the length typed replaces the size picked on the axis of the line
+    const key = across(S.ruler) ? "len" : "hgt"; SC[key] = null;
+    document.querySelectorAll("#sc_" + key + " button").forEach(x => { x.classList.remove("is-on"); x.setAttribute("aria-pressed", "false"); });
+  }
   scaleNote();
+});
+$("#sc_scope").addEventListener("click", e => {
+  const b = e.target.closest("[data-scope]"); if (!b || b.disabled) return;
+  SC.scope = b.dataset.scope; scaleNote();
 });
 $("#sc_cancel").onclick = closeScalePop;
 $("#rulerbtn").onclick = openScalePop;
 $("#scalepop").addEventListener("submit", async e => {
   e.preventDefault();
-  const t = parseFloat($("#sc_line").value);
-  let value = null;
-  if (S.ruler && t > 0) {
-    const px = Math.hypot(S.ruler.b.x - S.ruler.a.x, S.ruler.b.y - S.ruler.a.y);
-    if (px >= 2) value = {x: t / px, y: t / px, source: "line", line_m: t};
-  } else if (S.container && SC.len && SC.hgt) {
-    const b = S.container;
-    value = {x: SC.len / (b[2] - b[0]), y: SC.hgt / (b[3] - b[1]), source: "container", length_m: SC.len, height_m: SC.hgt};
-  }
-  if (!value) return;
-  $("#sc_save").disabled = true;
-  const j = await REV.setScale(value);
-  scaleNote();
-  if (!j) return;      // not kept: review.js said why
-  closeScalePop();
-  Ui.toast("Scale set" + (S.ruler ? ": your line is " + rulerText(S.ruler).main : ""), "success");
+  const v = SC.v, r = S.ruler, m = typedM(); if (!v || !r || SC.saving) return;
+  const said = "Scale set " + (SC.scope === "all" ? "for every scan" : "for this scan") + ": your line is " + rulerText(r, v).main;
+  SC.saving = true; scaleNote();
+  let ok = false;
+  try {
+    if (SC.scope === "scan") {
+      const value = {x: v.x / 1000, y: v.y / 1000, source: m > 0 ? "line" : "container"};
+      if (SC.len) value.length_m = SC.len;
+      if (SC.hgt) value.height_m = SC.hgt;
+      if (m > 0) value.line_m = m;
+      ok = !!(await REV.setScale(value));      // not kept: review.js said why
+      if (ok) Ui.toast(said, "success");
+    } else {
+      const j = await saveSetting("pixel_size", {x: v.x, y: v.y}, () => said);
+      ok = !!j;
+      if (ok) {
+        setServiceScale(j.pixel_size);
+        if (S.scanScale && REV.canScale()) await REV.setScale(null);   // this scan follows the scanner's from now on
+      }
+    }
+  } finally { SC.saving = false; }
+  if (ok) closeScalePop(); else scaleNote();
 });
 // review.js gives the scale kept for this scan (or null)
 function setScanScale(sc) {
   const v = sc && sc.x > 0 && sc.y > 0 ? sc : null;
   if (JSON.stringify(v) === JSON.stringify(S.scanScale)) return;
-  S.scanScale = v; draw(); rulerReadout(); renderMeta();
+  S.scanScale = v; draw(); rulerReadout(); renderMeta(); scaleNote();
+}
+// the pixel size of the scanner, from the health answer or from the answer to Set scale for every scan
+function setServiceScale(v) {
+  const sc = v && v.x > 0 && v.y > 0 ? {x: +v.x, y: +v.y} : null;
+  if (JSON.stringify(sc) !== JSON.stringify(S.scale)) { S.scale = sc; draw(); rulerReadout(); renderMeta(); }
 }
 
 ov.addEventListener("pointerdown", e => {
@@ -948,7 +1036,8 @@ function renderMeta() {
   if (S.created) rows.push(["Analysed", localTime(S.created)]);
   if (S.seconds != null) rows.push(["Time", S.seconds + " s"]);
   const sc = scaleNow();
-  if (sc) rows.push(["Scale", sc.x.toFixed(1) + " × " + sc.y.toFixed(1) + " mm per pixel" + (sc.own ? (S.scanScale.source === "line" ? ", from a line" : ", from the container") : ", of the service")]);
+  if (sc) rows.push(["Scale", sc.x.toFixed(2) + " × " + sc.y.toFixed(2) + " mm per pixel" +
+    (sc.own ? (S.scanScale.source === "line" ? ", this scan only, from a line" : ", this scan only, from the container") : ", every scan")]);
   const more = X.caption(); if (more) rows.push(["Run", more]);
   $("#scanfacts").innerHTML = rows.length ? rows.map(([k, v]) => "<div><b>" + k + "</b><span>" + esc(v) + "</span></div>").join("") : '<p class="he-muted">No scan open.</p>';
 }
@@ -1175,6 +1264,7 @@ const openScan = rid => {   // the toast that offered this scan goes with it
 function hashId() { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } }   // a damaged address names no scan
 function screenFree() {
   if (S.up || S.running || POP || DRAG || S.pick || S.busyAgain || S.scaleOpen) return false;   // uploading, analysing, an annotation being written, a drag, a region being selected, the scale being set
+  if (REV.asking()) return false;                                 // Clear, Suspect or Reopen being confirmed
   const a = document.activeElement;                               // a text being typed (a checkbox or a slider is not)
   if (a && a.matches && a.matches("textarea, [contenteditable], input[type=text], input[type=search], input:not([type])")) return false;
   const h = hashId();
@@ -1288,8 +1378,10 @@ async function saveSetting(key, value, said) {
     let j = {}; try { j = await r.json(); } catch (e) { /* not JSON */ }
     if (!r.ok) throw new Error(j.detail || r.statusText || ("HTTP " + r.status));
     SET.saving.delete(key); SET.savedAt = Date.now(); showSettings(j); Ui.toast(said(j), "success");
+    return j;
   } catch (e) {
     SET.saving.delete(key); showSettings(SET.now); Ui.toast("The setting was not changed: " + e.message, "error");
+    return null;
   } finally { SET.saving.delete(key); settingsUI(); }
 }
 $("#o_nocont").onchange = () => saveSetting("analyse_without_container", $("#o_nocont").checked, j => j.no_container_analyse
@@ -1307,8 +1399,7 @@ window.addEventListener("ui-health", e => {
   const h = e.detail || {}, d = h.scan_defaults;
   if (d && Date.now() - SET.savedAt > 3000) showSettings(d);
   if (d && d.max_upload_mb > 0) maxUploadMb = d.max_upload_mb;
-  const sc = h.scale && h.scale.x > 0 && h.scale.y > 0 ? {x: +h.scale.x, y: +h.scale.y} : null;
-  if (JSON.stringify(sc) !== JSON.stringify(S.scale)) { S.scale = sc; draw(); rulerReadout(); renderMeta(); }
+  if (Date.now() - SET.savedAt > 3000) setServiceScale(h.scale);   // not an answer sent before a change just saved
 });
 async function submit(file, extra) {
   if (!file) return;
@@ -1535,8 +1626,9 @@ document.addEventListener("keydown", e => {
   if (Ui.typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = Ui.keyName(e), slider = e.target && e.target.matches && e.target.matches("input[type=range]");
   if (k === "]") { if (!e.repeat) setPanel(root.classList.contains("ui-panel-folded")); return; }
-  if (k === "[") { if (!e.repeat) setScans(!root.classList.contains("ui-scans-open")); return; }
+  if (k === "q") { if (!e.repeat) setScans(!root.classList.contains("ui-scans-open")); return; }
   if (k === "\\") { if (!e.repeat) focusToggle(); return; }
+  if (e.key === "?" || (e.code === "Slash" && e.shiftKey)) { if (!e.repeat) $("#keysbtn").click(); return; }
   if (!S.img) return;
   if (k === "ArrowRight" || k === "ArrowLeft") { if (slider) return; stepFinding(k === "ArrowRight" ? 1 : -1); e.preventDefault(); }
   else if (k === "+" || k === "=") zoomCenter(1.6);
@@ -1547,8 +1639,8 @@ document.addEventListener("keydown", e => {
   else if (k === "f") toggleFs();
   else if (k === "v") setMode("pan");
   else if (k === "l") setMode("ruler");
-  else if (k === "n" || k === "m") setMode("mark");
-  else if (k === "z") setLoupe(!S.loupe);
+  else if (k === "m") setMode("mark");
+  else if (k === "g") setLoupe(!S.loupe);
   else if (k === "b") toggleLevels();
   else if (k === "a") autoLevels();
   else if (k === "i") $("#tb_invert").click();
@@ -1556,7 +1648,7 @@ document.addEventListener("keydown", e => {
   else if (k === "s") $("#tb_sharp").click();
   else if (k === "c") $("#tb_cmap").click();
   else if (k === "d") $("#tb_density").click();
-  else if (k === "k") $("#tb_compare").click();
+  else if (k === "o") $("#tb_compare").click();
   else if (k === "r") resetLevels();
   else if (REV.key(e)) e.preventDefault();
 });

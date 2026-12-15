@@ -9,7 +9,14 @@ let ALL = [], FAILED = "", ME = null;
 const supervisor = () => !ME || !ME.login || ME.role === "supervisor";
 const VERDICT = {threat: "Threat", false_alarm: "False alarm"};
 const DECISION = {clear: "Cleared", inspect: "Suspect"};
-const SETTING = {analyse_without_container: "analyse the whole frame if no container is found", container_threshold: "container threshold"};
+const SETTING = {analyse_without_container: "analyse the whole frame if no container is found", container_threshold: "container threshold",
+  pixel_size: "scanner pixel size"};
+function settingValue(e) {
+  const v = e.value;
+  if (e.key === "analyse_without_container") return v ? "on" : "off";
+  if (e.key === "pixel_size") return v ? v.x + (v.x === v.y ? "" : " × " + v.y) + " mm per pixel" : "removed: the ruler measures in pixels";
+  return v == null ? "the value of the release" : Number(v).toFixed(2);
+}
 // op -> [kind of action for the filter, icon, level, words]
 function what(e) {
   const fnum = e.finding != null ? "finding #" + e.finding : "";
@@ -37,8 +44,7 @@ function what(e) {
     case "scale": return ["mark", "fa-ruler-horizontal", "is-info", e.removed ? "Removed the scale of the scan" : "Set the scale of the scan", scaleText(e)];
     case "remove": return ["admin", "fa-trash-alt", "is-idle", "Removed the scan from the list"];
     case "restore": return ["admin", "fa-undo", "is-idle", "Brought the scan back to the list"];
-    case "setting": return ["admin", "fa-cog", "is-info", "Changed a setting: " + (SETTING[e.key] || e.key),
-      e.key === "analyse_without_container" ? (e.value ? "on" : "off") : e.value == null ? "the value of the release" : Number(e.value).toFixed(2)];
+    case "setting": return ["admin", "fa-cog", "is-info", "Changed a setting: " + (SETTING[e.key] || e.key), settingValue(e)];
     default: return ["admin", "fa-circle", "is-idle", e.op];
   }
 }
