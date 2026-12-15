@@ -8,7 +8,7 @@ const LIMIT = 2000;
 let ALL = [], FAILED = "", ME = null;
 const supervisor = () => !ME || !ME.login || ME.role === "supervisor";
 const VERDICT = {threat: "Threat", false_alarm: "False alarm"};
-const DECISION = {clear: "Cleared", inspect: "Sent to inspection"};
+const DECISION = {clear: "Cleared", inspect: "Suspect"};
 const SETTING = {analyse_without_container: "analyse the whole frame if no container is found", container_threshold: "container threshold"};
 // op -> [kind of action for the filter, icon, level, words]
 function what(e) {
@@ -18,11 +18,11 @@ function what(e) {
       e.value ? "Verdict on " + fnum + ": " + VERDICT[e.value] : "Verdict on " + fnum + " taken back"];
     case "finding_note": return ["mark", "fa-comment-alt", "is-info", "Note on " + fnum, e.text];
     case "mark_add": return ["mark", e.kind === "note" ? "fa-comment-alt" : "fa-vector-square", "is-info",
-      e.kind === "note" ? "Pinned a note on the image" : "Marked an area the analysis missed", e.text];
-    case "mark_edit": return ["mark", "fa-pen", "is-info", "Changed a mark", e.text];
-    case "mark_remove": return ["mark", "fa-eraser", "is-idle", "Removed a mark", e.text];
+      e.kind === "note" ? "Pinned a note on the image" : "Added an annotation", e.text];
+    case "mark_edit": return ["mark", "fa-pen", "is-info", "Changed an annotation", e.text];
+    case "mark_remove": return ["mark", "fa-eraser", "is-idle", "Removed an annotation", e.text];
     case "scan_note": return ["mark", "fa-sticky-note", "is-info", e.text ? "Note for the scan" : "Note for the scan removed", e.text];
-    case "decide": return ["decision", e.value === "clear" ? "fa-check" : "fa-search", e.value === "clear" ? "is-ok" : "is-alarm",
+    case "decide": return ["decision", e.value === "clear" ? "fa-check" : "fa-flag", e.value === "clear" ? "is-ok" : "is-alarm",
       "Decision: " + (DECISION[e.value] || e.value), e.with_scan ? "given on the later analysis of this scan (the whole frame or the region the operator selected)" : ""];
     case "reopen": return ["decision", "fa-lock-open", "is-warn", "Reopened the scan",
       "was " + (DECISION[e.was] || e.was || "") + (e.decided_by ? ", decided by " + e.decided_by : "")];
@@ -34,12 +34,21 @@ function what(e) {
     case "analyse": return ["mark", e.region ? "fa-vector-square" : "fa-expand", "is-info",
       e.region ? "Analysed the region selected by the operator" : "Analysed the whole frame",
       e.region ? (e.region[2] - e.region[0]) + " × " + (e.region[3] - e.region[1]) + " px at x " + e.region[0] + ", y " + e.region[1] : "no container was found"];
+    case "scale": return ["mark", "fa-ruler-horizontal", "is-info", e.removed ? "Removed the scale of the scan" : "Set the scale of the scan", scaleText(e)];
     case "remove": return ["admin", "fa-trash-alt", "is-idle", "Removed the scan from the list"];
     case "restore": return ["admin", "fa-undo", "is-idle", "Brought the scan back to the list"];
     case "setting": return ["admin", "fa-cog", "is-info", "Changed a setting: " + (SETTING[e.key] || e.key),
       e.key === "analyse_without_container" ? (e.value ? "on" : "off") : e.value == null ? "the value of the release" : Number(e.value).toFixed(2)];
     default: return ["admin", "fa-circle", "is-idle", e.op];
   }
+}
+// what a scale was set from: the container size the supervisor chose, or a line of a known length
+function scaleText(e) {
+  if (e.removed) return "";
+  const m = v => (+v).toFixed(v < 10 ? 3 : 2).replace(/\.?0+$/, "") + " m", mm = v => (v * 1000).toFixed(1) + " mm";
+  const from = e.source === "container" ? "container " + (e.length_m ? m(e.length_m) : "") + (e.height_m ? " × " + m(e.height_m) : "")
+    : e.source === "line" ? "a line of " + (e.line_m ? m(e.line_m) : "a known length") : "";
+  return (from ? "from " + from.trim() + "; " : "") + "one pixel = " + mm(e.x) + (Math.abs(e.x - e.y) > 1e-9 ? " across, " + mm(e.y) + " down" : "");
 }
 function when(iso) {
   const d = iso ? new Date(iso) : null, p = n => String(n).padStart(2, "0");

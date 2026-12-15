@@ -5,29 +5,48 @@
 <script>try{sessionStorage.removeItem("demo-boot")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Operators · Cargo screening · Demo</title>
-<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=551c9ceedc8a">
+<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=1858a95a336f">
 <script>try{var t=localStorage.getItem("he-theme"),c=document.documentElement.classList;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);
-if(localStorage.getItem("ui-rail")==="folded")c.add("ui-rail-folded");if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");}catch(e){}</script>
-<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=551c9ceedc8a">
-<link rel="stylesheet" href="static/he/tokens.css?v=551c9ceedc8a">
-<link rel="stylesheet" href="static/he/components.css?v=551c9ceedc8a">
-<link rel="stylesheet" href="static/ui/ui.css?v=551c9ceedc8a">
+if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(localStorage.getItem("ui-scans")==="open")c.add("ui-scans-open");}catch(e){}</script>
+<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=1858a95a336f">
+<link rel="stylesheet" href="static/he/tokens.css?v=1858a95a336f">
+<link rel="stylesheet" href="static/he/components.css?v=1858a95a336f">
+<link rel="stylesheet" href="static/ui/ui.css?v=1858a95a336f">
 </head>
-<body class="he-app ui-screen-operators">
-<nav class="he-rail" aria-label="Main">
-  <div class="he-rail__brand">
-  <svg class="he-rail__mark" viewBox="0 0 102.4 102.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="1.2" y="1.2" width="73" height="73" rx="7"/><rect x="14.7" y="14.7" width="73" height="73" rx="7"/><rect x="28.2" y="28.2" width="73" height="73" rx="7"/></svg>
-  <div class="he-rail__wordmark">QUANTUM DETECTION</div>
-  <div class="he-rail__caption">Cargo screening · Demo</div>
-</div>
-  <ul class="he-nav">
-    <li><a class="he-nav__item" href="scan"><span class="he-nav__chip"><i class="fas fa-eye"></i></span><span class="he-nav__label">Scan</span></a></li>
-    <li><a class="he-nav__item" href="scans"><span class="he-nav__chip"><i class="fas fa-th-list"></i></span><span class="he-nav__label">Scans</span></a></li>
-    <li><a class="he-nav__item" href="log"><span class="he-nav__chip"><i class="fas fa-clipboard-list"></i></span><span class="he-nav__label">Log</span></a></li>
-    <li><a class="he-nav__item" href="license"><span class="he-nav__chip"><i class="fas fa-key"></i></span><span class="he-nav__label">License</span></a></li>
-  </ul>
-  <button class="ui-railfold" type="button" data-ui-rail-toggle aria-label="Fold the menu" title="Fold the menu ( [ )"><i class="fas fa-angle-double-left" aria-hidden="true"></i></button>
-</nav>
+<body class="he-app ui-app ui-screen-operators">
+<header class="ui-top">
+  <a class="ui-top__brand" href="scan" title="Quantum Detection · Cargo screening · Demo">
+    <svg class="ui-top__mark" viewBox="0 0 102.4 102.4" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="72" height="72" rx="8"/><rect x="15.2" y="15.2" width="72" height="72" rx="8"/><rect x="27.9" y="27.9" width="72" height="72" rx="8"/></svg>
+    <span class="ui-top__name">Cargo screening · Demo</span>
+  </a>
+  <span class="ui-top__engine" id="ui-engine" title="Analysis engine"><span class="he-dot is-idle"></span><span class="he-pill__name">AI engine</span><span class="he-pill__value">checking…</span></span>
+  
+  <div class="ui-top__right">
+    
+    <div class="ui-menu">
+      <button class="ui-avatar" id="ui-avatar" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="ui-menu" title="__DEMO_USER__">
+        <span class="ui-avatar__circle">__DEMO_INITIAL__</span><i class="fas fa-chevron-down ui-avatar__caret" aria-hidden="true"></i><span class="he-visually-hidden">Menu</span>
+      </button>
+      <div class="he-card ui-menu__pop" id="ui-menu" hidden>
+        <div class="ui-menu__who">
+          <span class="ui-avatar__circle ui-avatar__circle--lg">__DEMO_INITIAL__</span>
+          <div class="ui-menu__whotext"><b id="ui-user">__DEMO_USER__</b><span class="he-muted">Operator</span></div>
+        </div>
+        <nav class="ui-menu__nav" aria-label="Main">
+          <a class="ui-menu__item" href="scan"><i class="fas fa-eye" aria-hidden="true"></i><span>Scan</span></a>
+          <a class="ui-menu__item" href="scans"><i class="fas fa-th-list" aria-hidden="true"></i><span>Scans</span></a>
+          <a class="ui-menu__item" href="log"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Log</span></a>
+          <a class="ui-menu__item" href="license"><i class="fas fa-key" aria-hidden="true"></i><span>License</span></a>
+        </nav>
+        <div class="ui-menu__theme"><span>Theme</span>
+          <div class="ui-seg" role="group" aria-label="Theme"><button type="button" data-ui-theme="dark" aria-pressed="true"><i class="fas fa-moon" aria-hidden="true"></i>Dark</button><button type="button" data-ui-theme="light" aria-pressed="false"><i class="fas fa-sun" aria-hidden="true"></i>Light</button></div>
+        </div>
+        <form class="ui-logout" method="post" action="logout"><button type="submit"><i class="fas fa-sign-out-alt" aria-hidden="true"></i>Log out</button></form>
+        <div class="ui-menu__site"><span class="ui-menu__wordmark">QUANTUM DETECTION</span><span>quantum-detection.com</span></div>
+      </div>
+    </div>
+  </div>
+</header>
 <main class="he-main">
   <div class="he-page">
 
@@ -41,22 +60,8 @@ if(localStorage.getItem("ui-rail")==="folded")c.add("ui-rail-folded");if(localSt
   <div class="he-banner" role="alert" hidden><i class="fas fa-exclamation-triangle he-banner__icon"></i><span class="he-banner__text"></span></div>
   <div class="he-toasts" aria-live="polite"></div>
 </main>
-<footer class="he-statusbar">
-  <div class="he-statusbar__left">
-    <span class="he-pill" id="ui-engine" title="Analysis engine"><span class="he-dot is-idle"></span><span class="he-pill__name">Engine</span><span class="he-pill__value">checking…</span></span>
-  </div>
-  <div class="he-statusbar__right">
-    <button class="ui-theme" type="button" data-ui-theme-toggle><i class="fas fa-adjust" aria-hidden="true"></i></button>
-    <span class="he-pill ui-user" id="ui-user" title="Logged in"><i class="fas fa-user-circle" aria-hidden="true"></i><span class="he-pill__name">__DEMO_USER__</span><span class="he-pill__value">Operator</span></span>
-    <form class="ui-logout" method="post" action="logout"><button type="submit" title="Log out" aria-label="Log out"><i class="fas fa-sign-out-alt" aria-hidden="true"></i></button></form>
-    <span class="he-statusbar__divider"></span>
-    <span class="he-statusbar__site">quantum-detection.com</span>
-    <span class="he-statusbar__divider"></span>
-    <span class="he-statusbar__clock" data-he-clock></span>
-  </div>
-</footer>
-<script src="static/he/he-ui.js?v=551c9ceedc8a"></script>
-<script src="static/ui/shell.js?v=551c9ceedc8a"></script>
+<script src="static/he/he-ui.js?v=1858a95a336f"></script>
+<script src="static/ui/shell.js?v=1858a95a336f"></script>
 
 </body>
 </html>

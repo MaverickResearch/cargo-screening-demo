@@ -1,9 +1,9 @@
 /* Shared behaviour of the operator pages, on top of the kit's he-ui.js:
-   - theme switch in the status bar (he-ui.js keeps the choice in localStorage);
-   - the navigation folds to its icons: the button at its foot or the key "[" (kept in localStorage "ui-rail";
-     the page head applies it before the first paint);
-   - "Engine" pill: GET health every 30 s: the state of the analysis (Ready, Loading…, Restarting…, Self-check failed,
-     Not ready: ENGINE_STATES), the scans running, the scans from the scanner waiting and, when
+   - the profile menu at the right of the top bar (the avatar): the screens, the theme (Dark | Light; he-ui.js keeps
+     the choice in localStorage), Log out; it closes on Escape and on a click elsewhere;
+   - "AI engine" state at the left of the top bar: GET health every 30 s: the state of the analysis (Ready,
+     Loading…, Restarting…, Self-check failed, Not ready: ENGINE_STATES), the scans running, the scans from the
+     scanner waiting and, when
      the answer has a license that needs attention, a hint about it; every answer is also sent as the window
      event "ui-health";
    - the login has ended (any answer 401 of the service): the login page opens at once, and after the login the
@@ -55,17 +55,18 @@
 
   /* ---------- keys ---------- */
   // The name of a shortcut key whatever the keyboard layout: the character itself when it is one the shortcuts use
-  // (a Latin letter, a digit, + - = _ [ ]), else the letter printed on that key of a US keyboard, so T, X, M ... also
+  // (a Latin letter, a digit, + - = _ [ ] \\), else the letter printed on that key of a US keyboard, so T, X, M ... also
   // work while a Russian, Arabic or Hindi layout is switched on.
   function keyName(e) {
     var k = e.key || "";
     if (k.length !== 1) return k;
     var c = k.toLowerCase();
-    if (/^[a-z0-9+\-=_\[\]]$/.test(c)) return c;
+    if (/^[a-z0-9+\-=_\[\]\\]$/.test(c)) return c;
     var m = /^Key([A-Z])$/.exec(e.code || "");
     if (m) return m[1].toLowerCase();
     if (e.code === "BracketLeft") return "[";
     if (e.code === "BracketRight") return "]";
+    if (e.code === "Backslash") return "\\";
     return c;
   }
   // true while the focus is where typing writes a text: the shortcuts wait. A checkbox, a slider or a button that
@@ -144,7 +145,7 @@
     if (!pill) return;
     pill.querySelector(".he-dot").className = "he-dot " + level;
     pill.querySelector(".he-pill__value").textContent = text;
-    pill.title = "Analysis engine" + (title ? ". " + title : "");
+    pill.title = "AI engine" + (title ? ". " + title : "");
   }
   var DISK_WARN_GB = 10;   // below this the pill says how much disk is left; the receiver refuses scans near 2 GB
   function receiverText(rc) {
@@ -206,38 +207,33 @@
       });
   }
 
-  /* ---------- theme switch ---------- */
+  /* ---------- the theme: Dark | Light in the profile menu ---------- */
   function initTheme() {
-    var b = document.querySelector("[data-ui-theme-toggle]");
-    if (!b) return;
+    var buttons = document.querySelectorAll("[data-ui-theme]");
+    if (!buttons.length) return;
     function update() {
-      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-      b.title = "Switch to the " + next + " theme";
-      b.setAttribute("aria-label", b.title);
+      var now = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+      for (var i = 0; i < buttons.length; i++) {
+        var on = buttons[i].getAttribute("data-ui-theme") === now;
+        buttons[i].classList.toggle("is-on", on);
+        buttons[i].setAttribute("aria-pressed", String(on));
+      }
     }
-    b.addEventListener("click", function () {
-      window.HeUi.applyTheme(root.getAttribute("data-theme") === "light" ? "dark" : "light");
-    });
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener("click", function (e) { window.HeUi.applyTheme(e.currentTarget.getAttribute("data-ui-theme")); });
+    }
     window.addEventListener("he-themechange", update);
     update();
   }
 
-  /* ---------- the navigation folds to its icons ---------- */
-  function initRail() {
-    var b = document.querySelector("[data-ui-rail-toggle]");
-    if (!b) return;
-    function set(folded) {
-      root.classList.toggle("ui-rail-folded", folded);
-      b.title = (folded ? "Show" : "Fold") + " the menu ( [ )";
-      b.setAttribute("aria-label", folded ? "Show the menu" : "Fold the menu");
-      try { localStorage.setItem("ui-rail", folded ? "folded" : "open"); } catch (e) { /* private window */ }
-    }
-    b.addEventListener("click", function () { set(!root.classList.contains("ui-rail-folded")); });
-    document.addEventListener("keydown", function (e) {
-      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || typing(e) || keyName(e) !== "[") return;
-      set(!root.classList.contains("ui-rail-folded"));
-    });
-    set(root.classList.contains("ui-rail-folded"));
+  /* ---------- the profile menu (the avatar at the right of the top bar) ---------- */
+  function initMenu() {
+    var b = document.getElementById("ui-avatar"), pop = document.getElementById("ui-menu");
+    if (!b || !pop) return;
+    function set(open) { pop.hidden = !open; b.setAttribute("aria-expanded", String(open)); b.classList.toggle("is-on", open); }
+    b.addEventListener("click", function (e) { e.stopPropagation(); set(pop.hidden); });
+    document.addEventListener("click", function (e) { if (!pop.hidden && !e.target.closest(".ui-menu")) set(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) { set(false); b.focus(); } });
   }
 
   // A screen starts with this, so a script loaded after the screen's own can add to it first.
@@ -252,7 +248,7 @@
     keyName: keyName, typing: typing, toLogin: toLogin
   };
   initTheme();
-  initRail();
+  initMenu();
   health();
   setInterval(health, 30000);
 })();

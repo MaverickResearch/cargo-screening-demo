@@ -6,7 +6,7 @@ const $ = s => document.querySelector(s), esc = Ui.esc;
 let rid = "";
 try { rid = decodeURIComponent(location.hash.slice(1)); } catch (e) { rid = ""; }   // a damaged address names no scan
 const VERDICT = {threat: "Threat", false_alarm: "False alarm"};
-const DECISION = {clear: {text: "Cleared", cls: "is-ok", icon: "fa-check"}, inspect: {text: "Sent to inspection", cls: "is-alarm", icon: "fa-search"}};
+const DECISION = {clear: {text: "Cleared", cls: "is-ok", icon: "fa-check"}, inspect: {text: "Suspect", cls: "is-alarm", icon: "fa-flag"}};
 let C = {};
 function colors() {
   const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
@@ -22,7 +22,8 @@ const by = (who, at) => [who, when(at)].filter(Boolean).join(" · ");
 const byHtml = (who, at) => [who ? esc(who) : "", at ? '<span class="he-nowrap">' + esc(when(at)) + "</span>" : ""].filter(Boolean).join(" · ");
 function sevColor(s) { return s === "high" || s === "critical" ? C.red : s === "low" ? C.blue : C.amber; }
 function kv(k, v) { return v ? '<div class="he-kv"><span class="he-kv__key">' + k + '</span><span class="he-kv__value">' + esc(v) + "</span></div>" : ""; }
-function tagOf(list, m) { return (m.kind === "note" ? "N" : "A") + (list.filter(x => x.kind === m.kind).indexOf(m) + 1); }
+// A1, A2 … the annotations (boxes; "threat" is the name earlier versions gave them), N1 … the notes pinned on the image
+function tagOf(list, m) { const note = m.kind === "note"; return (note ? "N" : "A") + (list.filter(x => (x.kind === "note") === note).indexOf(m) + 1); }
 
 function draw(res, rev, im) {
   const cv = $("#rp_canvas"), W = cv.parentNode.clientWidth || 1000, dpr = Math.max(2, window.devicePixelRatio || 1);
@@ -107,7 +108,7 @@ async function load() {
   }).join("");
   const marks = rev.marks || [];
   $("#rp_marks_sec").hidden = !marks.length;
-  $("#rp_marks").innerHTML = marks.map(m => "<tr><td><b>" + tagOf(marks, m) + "</b> " + (m.kind === "note" ? "Note" : "Area the analysis missed") + "</td>" +
+  $("#rp_marks").innerHTML = marks.map(m => "<tr><td><b>" + tagOf(marks, m) + "</b> " + (m.kind === "note" ? "Note" : "Annotation") + "</td>" +
     "<td>" + (m.text ? esc(m.text) : '<span class="he-muted">—</span>') + '</td><td class="he-nowrap">' + esc(by(m.by, m.at)) + "</td></tr>").join("");
   $("#rp_note_sec").hidden = !rev.note;
   if (rev.note) $("#rp_note").innerHTML = esc(rev.note.text) + '<span class="ui-report__small">' + byHtml(rev.note.by, rev.note.at) + "</span>";

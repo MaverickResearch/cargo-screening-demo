@@ -87,11 +87,11 @@
   var pick = document.getElementById("pick");
   if (!pick || document.getElementById("demo_send")) return;
   var b = document.createElement("button");
-  b.className = "he-btn ui-btn-sm";
+  b.className = pick.classList.contains("ui-topbtn") ? "ui-topbtn" : "he-btn ui-btn-sm";   // the top bar of the Scan screen
   b.id = "demo_send";
   b.type = "button";
   b.title = "Demo: the scanner sends the next sample scan now. It opens here and you watch its analysis as it goes.";
-  b.innerHTML = '<i class="fas fa-satellite-dish he-btn__icon"></i>Send scan';
+  b.innerHTML = '<i class="fas fa-satellite-dish he-btn__icon" aria-hidden="true"></i>Send scan';
   pick.parentNode.insertBefore(b, pick);
   var sending = false;
   function scannerBusy() {      // a scan from the scanner is being analysed (the Scan screen's own view of the queue)
@@ -109,7 +109,7 @@
         if (status < 200 || status >= 300 || !j.result_id) { Ui.toast(j.detail || "The scan was not sent.", "warning"); return; }
         /* global S, REV, FEED */
         try {   // the open scan still needs its decision: it waits in Scans, as when a scan is chosen on this screen
-          if (S.file && !S.running && !S.up && !REV.done()) Ui.toast(S.file + " has no decision yet: it waits in Scans (Review next)", "info");
+          if (S.file && !S.running && !S.up && !REV.done()) Ui.toast(S.file + " has no decision yet: it waits in Scans, To review", "info");
         } catch (e) { /* the screen is not ready */ }
         try { FEED.live.add(j.result_id); if (FEED.seen) FEED.seen.add(j.result_id); } catch (e) { /* the same */ }
         location.hash = "#" + encodeURIComponent(j.result_id);

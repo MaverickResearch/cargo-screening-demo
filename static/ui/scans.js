@@ -3,7 +3,7 @@
    - every saved result (GET api/results); a result of a scan from the scanner carries a "Scanner" mark.
    Filters by result, finding, review, source and name work in the page (on the newest 500 results: the count
    says so when there are more). The Review column shows the operator's review of each result (new, in review
-   k / n, cleared or sent to inspection, by whom); "Review next" opens the oldest result without a decision (GET
+   k / n, cleared or suspect, by whom); "Next scan" opens the oldest result without a decision (GET
    api/review/next). A result row opens it on the Scan screen (scan#<id>); a scan being analysed opens its live
    analysis. The bin takes a result out of the list and Undo brings it back: where operators log in, only a
    supervisor has it (GET api/me), and the Log keeps a "Bring back" for it. The queue is asked every 3 s while
@@ -47,7 +47,7 @@ function local(iso) {   // the receiver keeps UTC times; results keep the local 
   const p = n => String(n).padStart(2, "0");
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
-const DECIDED = {clear: {text: "Cleared", level: "is-ok"}, inspect: {text: "Sent to inspection", level: "is-alarm"}};
+const DECIDED = {clear: {text: "Cleared", level: "is-ok"}, inspect: {text: "Suspect", level: "is-alarm"}};
 function reviewCell(m) {
   const r = m.review, k = key(m);
   if (!r || k === "error") return '<td class="he-muted">—</td>';
@@ -162,7 +162,7 @@ async function load() {
   if (q.status === "fulfilled" && q.value) { QUEUE = q.value.items || []; qVersion = q.value.version; }
   loaded = true; render(); later(); nextScan();
 }
-// "Review next": the oldest result without a decision
+// "Next scan": the oldest result without a decision
 let NEXT = null;
 async function nextScan() {
   try { const r = await fetch("api/review/next", {cache: "no-store"}); NEXT = r.ok ? await r.json() : null; } catch (e) { NEXT = null; }

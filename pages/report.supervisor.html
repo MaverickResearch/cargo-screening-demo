@@ -5,13 +5,13 @@
 <script>try{sessionStorage.removeItem("demo-boot")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Report · Cargo screening · Demo</title>
-<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=551c9ceedc8a">
+<link rel="icon" type="image/png" href="static/he/brand/qd_icon.png?v=1858a95a336f">
 <script>try{var t=localStorage.getItem("he-theme"),c=document.documentElement.classList;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);
-if(localStorage.getItem("ui-rail")==="folded")c.add("ui-rail-folded");if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");}catch(e){}</script>
-<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=551c9ceedc8a">
-<link rel="stylesheet" href="static/he/tokens.css?v=551c9ceedc8a">
-<link rel="stylesheet" href="static/he/components.css?v=551c9ceedc8a">
-<link rel="stylesheet" href="static/ui/ui.css?v=551c9ceedc8a">
+if(localStorage.getItem("ui-panel")==="folded")c.add("ui-panel-folded");if(localStorage.getItem("ui-scans")==="open")c.add("ui-scans-open");}catch(e){}</script>
+<link rel="stylesheet" href="static/vendor/fontawesome-free-5.15.1/css/all.min.css?v=1858a95a336f">
+<link rel="stylesheet" href="static/he/tokens.css?v=1858a95a336f">
+<link rel="stylesheet" href="static/he/components.css?v=1858a95a336f">
+<link rel="stylesheet" href="static/ui/ui.css?v=1858a95a336f">
 <script>document.documentElement.setAttribute("data-theme", "light");</script>
 </head>
 <body class="ui-report">
@@ -41,7 +41,7 @@ if(localStorage.getItem("ui-rail")==="folded")c.add("ui-rail-folded");if(localSt
       <span class="he-legend__item"><span class="he-legend__swatch ui-sw-threat"></span>Threat</span>
       <span class="he-legend__item"><span class="he-legend__swatch ui-sw-false"></span>False alarm</span>
       <span class="he-legend__item"><span class="he-legend__swatch ui-sw-open"></span>No verdict</span>
-      <span class="he-legend__item"><span class="he-legend__swatch ui-sw-mark"></span>Marked by the operator</span>
+      <span class="he-legend__item"><span class="he-legend__swatch ui-sw-mark"></span>Annotated by the operator</span>
     </div>
   </section>
   <section class="ui-report__sec" id="rp_find_sec" hidden>
@@ -49,8 +49,8 @@ if(localStorage.getItem("ui-rail")==="folded")c.add("ui-rail-folded");if(localSt
     <table class="he-table ui-report__table"><thead><tr><th>#</th><th>Close-up</th><th>Finding</th><th>Verdict</th><th>Note</th></tr></thead><tbody id="rp_find"></tbody></table>
   </section>
   <section class="ui-report__sec" id="rp_marks_sec" hidden>
-    <h2 class="he-section-title">Marked by the operator</h2>
-    <table class="he-table ui-report__table"><thead><tr><th>Mark</th><th>What</th><th>By</th></tr></thead><tbody id="rp_marks"></tbody></table>
+    <h2 class="he-section-title">Annotations</h2>
+    <table class="he-table ui-report__table"><thead><tr><th>Annotation</th><th>Comment</th><th>By</th></tr></thead><tbody id="rp_marks"></tbody></table>
   </section>
   <section class="ui-report__sec" id="rp_note_sec" hidden>
     <h2 class="he-section-title">Note for the scan</h2>
@@ -62,7 +62,7 @@ if(localStorage.getItem("ui-rail")==="folded")c.add("ui-rail-folded");if(localSt
   </section>
   <footer class="ui-report__foot he-muted" id="rp_foot"></footer>
 </main>
-<script src="static/ui/shell.js?v=551c9ceedc8a"></script>
-<script src="static/ui/report.js?v=551c9ceedc8a"></script>
+<script src="static/ui/shell.js?v=1858a95a336f"></script>
+<script src="static/ui/report.js?v=1858a95a336f"></script>
 </body>
 </html>
